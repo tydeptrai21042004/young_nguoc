@@ -42,30 +42,30 @@ theorem balance_second_order_candidate : balanceSecondOrder := by
     filter_upwards [hI] with x hx
     exact balance_derivative_v5 r x hx.1 hx.2
   have hsq : ∀ᶠ x : ℝ in L, HasDerivAt (fun x : ℝ => x^2) (2*x) x :=
-    Filter.Eventually.of_forall (fun x => by convert (hasDerivAt_id x).pow 2 using 1 <;> ring)
+    Filter.Eventually.of_forall (fun x => by
+      convert (hasDerivAt_id x).pow 2 using 1 <;> simp only [id_eq] <;> ring)
   have hsqnz : ∀ᶠ x : ℝ in L, 2*x ≠ 0 := hnz.mono (fun x hx => mul_ne_zero (by norm_num) hx)
   have hNlim : Tendsto (balanceN r) L (𝓝 0) := by
     rw [← hN0]
     exact (balance_derivative_v5 r 0 (by norm_num) (by norm_num)).continuousAt.continuousWithinAt
   have hsqlim : Tendsto (fun x : ℝ => x^2) L (𝓝 0) := by
     have hc : ContinuousAt (fun x : ℝ => x^2) 0 := (continuous_id.pow 2).continuousAt
-    have h := hc.continuousWithinAt (s := ({0}ᶜ : Set ℝ))
-    simpa [L] using h
+    have h : Tendsto (fun x : ℝ => x^2) (𝓝 (0:ℝ)) (𝓝 ((0:ℝ)^2)) := hc
+    have h' := h.mono_left (show L ≤ 𝓝 (0:ℝ) from nhdsWithin_le_nhds)
+    simpa only [zero_pow (by decide : (2:ℕ) ≠ 0)] using h'
   have hDlim : Tendsto (fun x : ℝ => balanceD r x / x) L (𝓝 (r*(1-r))) := by
     have hs := (balance_D_derivative_v5 r).tendsto_slope_zero
     simpa [L,hD0,smul_eq_mul,div_eq_mul_inv,mul_comm] using hs
   have hdiv : Tendsto (fun x : ℝ => balanceD r x / (2*x)) L (𝓝 (dCoeff r)) := by
     have hs := hDlim.div_const 2
-    convert hs using 1
-    · funext x; ring
-    · simp [dCoeff]
+    convert hs using 1 <;> first | (funext x; ring) | rfl
   have hlim := HasDerivAt.lhopital_zero_nhdsNE hd hsq hsqnz hNlim hsqlim hdiv
   apply hlim.congr'
   filter_upwards [hI] with x hx
   have hp : 0 ≤ 1+x := by linarith [hx.1]
   have hm : 0 ≤ 1-x := by linarith [hx.2]
   have hc : rpowR 2 (r-1) / rpowR 2 r = (1:ℝ)/2 := by
-    rw [← Real.rpow_sub (by norm_num : (0:ℝ)<2),show r-1-r = -1 by ring,Real.rpow_neg_one]
+    rw [← Real.rpow_sub (by norm_num : (0:ℝ)<2),show r-1-r = -1 by ring,Real.rpow_neg_one] <;> norm_num
   unfold balanceQuot balanceN
   rw [Real.div_rpow hp (by norm_num : (0:ℝ)≤2),Real.div_rpow hm (by norm_num : (0:ℝ)≤2)]
   have hE : rpowR 2 (r-1) * (rpowR (1+x) r / rpowR 2 r + rpowR (1-x) r / rpowR 2 r) =

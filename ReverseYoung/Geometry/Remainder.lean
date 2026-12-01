@@ -168,7 +168,12 @@ theorem orbit_remainder_sum_candidate {ι : Type*} (σ : ι → ι) (hσ : Funct
   rw [ENNReal.tsum_add,ENNReal.tsum_mul_left,ENNReal.tsum_add,ENNReal.tsum_mul_left,ENNReal.tsum_add] at h
   change ENNReal.ofReal (c/2)*((∑' i,b i)+(∑' i,b (e i))) + (∑' i,ENNReal.ofReal (W i/S)) ≤ ENNReal.ofReal (1/2)*((∑' i,u i)+(∑' i,u (e i))) at h
   rw [e.tsum_eq b,e.tsum_eq u,← mul_two,← mul_two] at h
-  have hhalf : ENNReal.ofReal (1/2:ℝ)*2=1 := by norm_num
+  have hhalf : ENNReal.ofReal (1/2:ℝ)*2=1 := by
+    calc
+      ENNReal.ofReal (1/2:ℝ)*2 = ENNReal.ofReal ((1/2:ℝ)*2) := by
+        rw [show (2:ℝ≥0∞) = ENNReal.ofReal 2 by norm_num,
+          ← ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 1/2)]
+      _ = 1 := by norm_num
   have hc2 : ENNReal.ofReal (c/2)*2=ENNReal.ofReal c := by
     rw [show (2:ℝ≥0∞) = ENNReal.ofReal 2 by norm_num,← ENNReal.ofReal_mul (by positivity : 0 ≤ c/2)]
     congr 1 <;> ring
@@ -230,7 +235,8 @@ theorem abstract_remainder_candidate : abstractRemainder := by
     unfold kappa
     change (Real.sqrt 2-lam)^2/(K+1/cCoeff r)*(quasiNorm 2 B)^2 ≤ W
     rw [div_mul_eq_mul_div]
-    exact (div_le_iff₀ hden).2 htotal
+    apply (div_le_iff₀ hden).2
+    simpa only [mul_comm W (K+1/cCoeff r)] using htotal
   have hS := Real.rpow_pos_of_pos (massBound_pos (A := A) hB hBn) (2-r)
   have hsmall := ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right hk hS.le)
   exact (add_le_add_left hsmall _).trans h

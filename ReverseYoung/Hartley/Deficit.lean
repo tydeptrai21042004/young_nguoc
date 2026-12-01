@@ -16,9 +16,13 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
     rw [interior_Ioi] at ht
     change 0 < t at ht
     have ht1 : 0 < 1+t := by linarith
-    have h1 := (((hasDerivAt_const t (1:ℝ)).add (hasDerivAt_id t)).rpow_const (Or.inl ht1.ne' : 1+t ≠ 0 ∨ 1 ≤ q)).sub (hasDerivAt_const t (1:ℝ))
+    have h1 : HasDerivAt (fun x : ℝ => rpowR (1+x) q-1)
+        (q*rpowR (1+t) (q-1)) t := by
+      have hraw := (((hasDerivAt_const t (1:ℝ)).add (hasDerivAt_id t)).rpow_const
+        (Or.inl ht1.ne' : 1+t ≠ 0 ∨ 1 ≤ q)).sub (hasDerivAt_const t (1:ℝ))
+      simpa only [Pi.add_apply, Pi.sub_apply, id_eq, zero_add, one_mul, sub_zero] using hraw
     have h2 := Real.hasDerivAt_rpow_const (x := t) (p := q) (Or.inl ht.ne')
-    have h := (h1.div h2 (Real.rpow_pos_of_pos ht q).ne').hasDerivWithinAt
+    have h := h1.div h2 (Real.rpow_pos_of_pos ht q).ne'
     have hp1 : rpowR (1+t) q = (1+t)*rpowR (1+t) (q-1) := by
       calc
         rpowR (1+t) q = rpowR (1+t) (1+(q-1)) := by congr 1 <;> ring
@@ -27,11 +31,17 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
       calc
         rpowR t q = rpowR t (1+(q-1)) := by congr 1 <;> ring
         _ = _ := by rw [Real.rpow_add ht, Real.rpow_one]
-    convert h using 1
-    dsimp [d]
-    congr 1
-    -- Clear the common denominator before using the power recurrence.
-    first | ring | rw [hp1,hp2]; ring
+    have hnum : q*rpowR (1+t) (q-1)*rpowR t q -
+        (rpowR (1+t) q-1)*(q*rpowR t (q-1)) =
+        q*rpowR t (q-1)*(1-rpowR (1+t) (q-1)) := by
+      rw [hp1,hp2]
+      ring
+    have hd : HasDerivAt f (d t) t := by
+      change HasDerivAt (fun x : ℝ => (rpowR (1+x) q-1)/rpowR x q)
+        (q*rpowR t (q-1)*(1-rpowR (1+t) (q-1))/(rpowR t q)^2) t
+      rw [← hnum]
+      exact h
+    exact hd.hasDerivWithinAt
   · intro t ht
     rw [interior_Ioi] at ht
     change 0 < t at ht
