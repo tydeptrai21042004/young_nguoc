@@ -73,7 +73,7 @@ theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.
     simp only [localWeight,fixedPart,pairX,pairY,pairD,if_pos hi,sub_self,zero_pow (by decide : (2:ℕ)≠0),mul_zero,zero_div,add_zero,abs_of_nonneg (hb i)]
     change rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B i) r)/2 + aCoeff r*(B i)^2/S ≤ _
     unfold aCoeff at hs' ⊢
-    rw [mul_div_assoc] at hs' ⊢
+    rw [← mul_div_assoc] at hs' 
     linarith only [hs']
   · let X := B i+B (σ i)
     let Y := A i-A (σ i)
@@ -111,7 +111,7 @@ theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.
     change rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B (σ i)) r)/2 +
       (cCoeff r*(X-|Y|)^2/2+dCoeff r*(B i-B (σ i))^2/2)/S ≤
       (rpowR 2 (-r)*rpowR |X+Y| r+rpowR 2 (-r)*rpowR |X-Y| r)/2
-    rw [mul_div_assoc] at hce
+    rw [← mul_div_assoc] at hce
     rw [add_div]
     -- Collect the terms with the common positive scale denominator.
     calc
@@ -195,8 +195,12 @@ theorem abstract_remainder_candidate : abstractRemainder := by
   have hdC := coeff_d_pos r hr hr1
   have hK : 0 < K := lt_of_lt_of_le (by positivity : 0 < 2/aCoeff r) (le_max_left _ _)
   have hf : 0 ≤ fixedSq σ B := by rw [← fixed_sq_eq]; exact sqSum_nonneg _
-  have hd : 0 ≤ imbalanceSq σ B := by rw [← imbalance_sq_eq]; positivity
-  have he0 : 0 ≤ cancellationSq σ A B := by rw [← cancellation_sq_eq]; positivity
+  have hd : 0 ≤ imbalanceSq σ B := by
+    rw [← imbalance_sq_eq]
+    exact div_nonneg (sqSum_nonneg _) (by norm_num)
+  have he0 : 0 ≤ cancellationSq σ A B := by
+    rw [← cancellation_sq_eq]
+    exact div_nonneg (sqSum_nonneg _) (by norm_num)
   have hu : 0 ≤ u := Real.sqrt_nonneg _
   have hev : 0 ≤ e := Real.sqrt_nonneg _
   have hu2 : u^2=2*fixedSq σ B+imbalanceSq σ B := Real.sq_sqrt (by positivity)

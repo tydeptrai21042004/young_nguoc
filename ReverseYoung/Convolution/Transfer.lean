@@ -38,7 +38,7 @@ theorem transfer_candidate : transfer := by
     intro he
     subst B
     have hz : extendedNorm r (0 : Lattice d → ℝ)=0 := by
-      simp [extendedNorm,extendedEnergy,Real.zero_rpow h.hr.ne', ENNReal.zero_rpow_of_pos (by positivity : 0 < 1/r)]
+      simp [extendedNorm,extendedEnergy,Real.zero_rpow h.hr.ne', ENNReal.zero_rpow_of_pos (one_div_pos.mpr h.hr)]
     rw [hz] at hBnorm
     exact (not_le_of_gt (ENNReal.ofReal_pos.mpr hCBP)) hBnorm
   have hmain := abstract_remainder_candidate (Lattice d) Neg.neg (fun x => neg_neg x) A B r lam

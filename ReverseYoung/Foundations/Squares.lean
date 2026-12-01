@@ -19,7 +19,6 @@ theorem quasiNorm_two_eq_sqNorm {ι : Type*} (f : ι → ℝ) : quasiNorm 2 f = 
   unfold quasiNorm energy sqNorm sqSum
   simp only [Real.rpow_two, sq_abs]
   rw [Real.sqrt_eq_rpow]
-  norm_num
 
 theorem abs_summable_of_memOne {ι : Type*} {f : ι → ℝ} (h : MemSeq 1 f) : Summable (fun i => |f i|) := by
   simpa only [Real.rpow_one] using h.2

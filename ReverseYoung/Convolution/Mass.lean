@@ -107,7 +107,8 @@ theorem conv_mass_candidate {G : Type*} [AddCommGroup G] {F H : G → ℝ}
   refine ⟨hm,?_⟩
   rw [← ENNReal.ofReal_tsum_of_nonneg hconv hsum] at hmass
   have h := congrArg ENNReal.toReal hmass
-  rw [ENNReal.toReal_ofReal (tsum_nonneg hconv),ENNReal.toReal_ofReal (by positivity)] at h
+  rw [ENNReal.toReal_ofReal (tsum_nonneg hconv),
+    ENNReal.toReal_ofReal (mul_nonneg (quasiNorm_nonneg 1 F) (quasiNorm_nonneg 1 H))] at h
   rw [mass_eq_tsum_abs]
   simpa only [abs_of_nonneg (hconv _)] using h
 
@@ -119,5 +120,5 @@ theorem ordinary_mass_candidate : ordinaryMass := by
   have hh := conv_mass_candidate hFn hGn h1.1 h2.1
   refine ⟨hh.1,hh.2,?_⟩
   rw [hh.2]
-  exact mul_le_mul h1.2 h2.2 (by positivity) (by positivity)
+  exact mul_le_mul h1.2 h2.2 (quasiNorm_nonneg 1 G) (quasiNorm_nonneg p F)
 end ReverseYoung

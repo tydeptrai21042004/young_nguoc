@@ -31,7 +31,7 @@ theorem coeff_c_pos (r : ℝ) (hr : r < 1) : 0 < cCoeff r := by
 
 theorem coeff_d_pos (r : ℝ) (hr : 0 < r) (hr1 : r < 1) : 0 < dCoeff r := by
   unfold dCoeff
-  positivity
+  exact div_pos (mul_pos hr (sub_pos.mpr hr1)) (by norm_num)
 
 theorem positive_kappa_candidate : positiveKappa := by
   intro r lam hr hr1 hlam hlam2
@@ -55,7 +55,7 @@ theorem normalized_chord_candidate (r z : ℝ) (hr : 0 < r) (hr1 : r < 1)
   have hsum : 1-z+z = 1 := by ring
   have h1 := hconc.2 (show (2:ℝ) ∈ Set.Ici 0 by norm_num) (show (1:ℝ) ∈ Set.Ici 0 by norm_num) hweight hz hsum
   have h2 := hconc.2 (show (0:ℝ) ∈ Set.Ici 0 by norm_num) (show (1:ℝ) ∈ Set.Ici 0 by norm_num) hweight hz hsum
-  simp only [smul_eq_mul, Real.rpow_one, Real.one_rpow, mul_one, mul_zero, zero_add] at h1 h2
+  simp only [smul_eq_mul, Real.one_rpow, mul_one, mul_zero, zero_add] at h1 h2
   rw [show (1-z)*2+z = 2-z by ring] at h1
   have hzpow : z ≤ rpowR z r := by
     simpa [Real.zero_rpow hr.ne', Real.one_rpow] using h2

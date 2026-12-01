@@ -22,4 +22,8 @@ def MemSeq {Ω : Type*} (r : ℝ) (f : Ω → ℝ) : Prop :=
 noncomputable def quasiNorm {Ω : Type*} (r : ℝ) (f : Ω → ℝ) : ℝ :=
   rpowR (energy r f) (1 / r)
 
+theorem quasiNorm_nonneg {Ω : Type*} (r : ℝ) (f : Ω → ℝ) : 0 ≤ quasiNorm r f := by
+  unfold quasiNorm energy
+  exact Real.rpow_nonneg (tsum_nonneg (fun x => Real.rpow_nonneg (abs_nonneg (f x)) r)) _
+
 end ReverseYoung

@@ -22,7 +22,7 @@ theorem energy_positive {ι : Type*} {p : ℝ} {F : ι → ℝ} (hF : MemSeq p F
 theorem extendedNorm_of_mem_candidate {ι : Type*} {p : ℝ} {F : ι → ℝ} (hF : MemSeq p F) :
     extendedNorm p F = ENNReal.ofReal (quasiNorm p F) := by
   unfold extendedNorm quasiNorm
-  rw [extendedEnergy_eq_of_mem hF, ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative p F) (by positivity)]
+  rw [extendedEnergy_eq_of_mem hF, ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative p F) (one_div_nonneg.mpr hF.1.le)]
 
 theorem norm_positive_candidate {ι : Type*} {p : ℝ} {F : ι → ℝ} (hF : MemSeq p F) (h0 : F ≠ 0) :
     0 < quasiNorm p F := Real.rpow_pos_of_pos (energy_positive hF h0) _
@@ -56,7 +56,10 @@ theorem reverse_young_term_candidate (p q r a b A B C : ℝ)
       (rpowR C r * rpowR A (1-r/p) * rpowR B (1-r/q)) ≤
     r*(a*b/C)+(1-r/p)*(rpowR a p/A)+(1-r/q)*(rpowR b q/B) := by
   obtain ⟨hu,hv,hw⟩ := admissible_weights_candidate h
-  have hR : 0 ≤ r*(a*b/C)+(1-r/p)*(rpowR a p/A)+(1-r/q)*(rpowR b q/B) := by positivity
+  have hR : 0 ≤ r*(a*b/C)+(1-r/p)*(rpowR a p/A)+(1-r/q)*(rpowR b q/B) :=
+    add_nonneg (add_nonneg (mul_nonneg h.hr.le (div_nonneg (mul_nonneg ha hb) hC.le))
+      (mul_nonneg hu (div_nonneg (Real.rpow_nonneg ha p) hA.le)))
+      (mul_nonneg hv (div_nonneg (Real.rpow_nonneg hb q) hB.le))
   rcases ha.eq_or_lt with ha0 | ha'
   · simpa [← ha0, Real.zero_rpow h.hp.ne'] using hR
   rcases hb.eq_or_lt with hb0 | hb'
@@ -201,8 +204,9 @@ theorem reverse_young_group_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
   rw [← ENNReal.rpow_mul,← ENNReal.rpow_mul,← ENNReal.rpow_mul,
     show 1/p*r=r/p by ring,show 1/q*r=r/q by ring,show 1/r*r=1 by field_simp [h.hr.ne'],ENNReal.rpow_one,
     extendedEnergy_eq_of_mem hF,extendedEnergy_eq_of_mem hH,
-    ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative p F) (by positivity),
-    ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative q H) (by positivity),← ENNReal.ofReal_mul (by positivity)]
+    ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative p F) (div_nonneg h.hr.le h.hp.le),
+    ENNReal.ofReal_rpow_of_nonneg (energy_nonnegative q H) (div_nonneg h.hr.le h.hq.le),
+    ← ENNReal.ofReal_mul (Real.rpow_nonneg hA.le _)]
   exact hE
 
 theorem reverse_young_candidate : reverseYoung := by

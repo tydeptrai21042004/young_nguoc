@@ -10,20 +10,26 @@ theorem odd_data_summable_candidate (G : ℤ → ℝ) (x y : ℕ → ℝ)
   have hsum : Summable (fun n : ℤ => |G n|) := by
     simpa only [Real.rpow_one] using hG.2
   have hinj1 : Function.Injective (fun j : ℕ => 2*(j:ℤ)+1) := by
-    intro i j h
-    omega
+    intro i j hij
+    change 2*(i:ℤ)+1 = 2*(j:ℤ)+1 at hij
+    have hcast : (i:ℤ) = (j:ℤ) := by omega
+    exact_mod_cast hcast
   have hinj2 : Function.Injective (fun j : ℕ => -(2*(j:ℤ)+1)) := by
-    intro i j h
-    omega
+    intro i j hij
+    change -(2*(i:ℤ)+1) = -(2*(j:ℤ)+1) at hij
+    have hcast : (i:ℤ) = (j:ℤ) := by omega
+    exact_mod_cast hcast
   constructor
   · have hs := hsum.comp_injective hinj1
     convert hs using 1
     funext j
-    simp [Function.comp_def, h.1 j, abs_of_nonneg (hx j)]
+    change x j = |G (2*(j:ℤ)+1)|
+    rw [h.1 j, abs_of_nonneg (hx j)]
   · have hs := hsum.comp_injective hinj2
     convert hs using 1
     funext j
-    simp [Function.comp_def, h.2.1 j, abs_of_nonneg (hy j)]
+    change y j = |G (-(2*(j:ℤ)+1))|
+    rw [h.2.1 j, abs_of_nonneg (hy j)]
 
 theorem chain_iff_candidate : chainIff := by
   intro G x y h hx hy hG

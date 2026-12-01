@@ -80,7 +80,7 @@ theorem kernel_remainder_candidate : kernelRemainder := by
   have hcontr := kernel_contraction_candidate nu B hn hBn hnm hBm.1 hmass
   have hBnorm : ENNReal.ofReal P≤extendedNorm r B := by
     have hh := reverse_young_candidate d p q r he.admissible F G hFG
-    rw [extendedNorm_of_mem_candidate hFG.1,extendedNorm_of_mem_candidate hFG.2.1,← ENNReal.ofReal_mul (by positivity)] at hh
+    rw [extendedNorm_of_mem_candidate hFG.1,extendedNorm_of_mem_candidate hFG.2.1,← ENNReal.ofReal_mul (quasiNorm_nonneg p F)] at hh
     exact hh
   have hB0 : B≠0 := by
     intro hz

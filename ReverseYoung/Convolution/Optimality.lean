@@ -16,7 +16,7 @@ theorem delta_mem_candidate {ι : Type*} (k : ι) (p : ℝ) (hp : 0 < p) :
 theorem delta_eligible_candidate {ι : Type*} (k : ι) (p q : ℝ) (hp : 0 < p) (hq : 0 < q) :
     Eligible p q (delta k) (delta k) := by
   classical
-  have hn : Nonnegative (delta k) := by intro i; simp [delta]; split <;> norm_num
+  have hn : Nonnegative (delta k) := by intro i; unfold delta; split <;> norm_num
   have hz : delta k ≠ 0 := by intro h; have hh := congrFun h k; simp [delta] at hh
   exact ⟨(delta_mem_candidate k p hp).1,(delta_mem_candidate k q hq).1,hn,hn,hz,hz⟩
 
@@ -35,9 +35,9 @@ theorem optimal_upper_candidate {ι : Type*} (T : (ι → ℝ) → (ι → ℝ) 
 
 theorem eligible_denominator_candidate {ι : Type*} {p q : ℝ} {F G : ι → ℝ} (h : Eligible p q F G) :
     extendedNorm p F*extendedNorm q G ≠ 0 ∧ extendedNorm p F*extendedNorm q G ≠ ⊤ := by
-  rw [extendedNorm_of_mem_candidate h.1,extendedNorm_of_mem_candidate h.2.1,← ENNReal.ofReal_mul (by positivity)]
   have hp := norm_positive_candidate h.1 h.2.2.2.2.1
   have hq := norm_positive_candidate h.2.1 h.2.2.2.2.2
+  rw [extendedNorm_of_mem_candidate h.1,extendedNorm_of_mem_candidate h.2.1,← ENNReal.ofReal_mul hp.le]
   exact ⟨(ENNReal.ofReal_pos.mpr (mul_pos hp hq)).ne',ENNReal.ofReal_ne_top⟩
 
 theorem quotient_ge_one_candidate {ι : Type*} (T : (ι → ℝ) → (ι → ℝ) → (ι → ℝ))
@@ -73,8 +73,13 @@ theorem convex_mix_energy_candidate {G : Type*} [AddCommGroup G] (r α : ℝ) (h
     have hh := hc.2 (show B n ∈ Set.Ici 0 from hB n) (show B (-n) ∈ Set.Ici 0 from hB (-n))
       (sub_nonneg.mpr hα1) hα (by ring : 1-α+α=1)
     simp only [smul_eq_mul] at hh
-    rw [abs_of_nonneg (hB n),abs_of_nonneg (hB (-n)),abs_of_nonneg (by positivity),
-      ← ENNReal.ofReal_mul (sub_nonneg.mpr hα1),← ENNReal.ofReal_mul hα,← ENNReal.ofReal_add (by positivity) (by positivity)]
+    have hmix : 0 ≤ (1-α)*B n+α*B (-n) :=
+      add_nonneg (mul_nonneg (sub_nonneg.mpr hα1) (hB n)) (mul_nonneg hα (hB (-n)))
+    rw [abs_of_nonneg (hB n),abs_of_nonneg (hB (-n)),abs_of_nonneg hmix,
+      ← ENNReal.ofReal_mul (sub_nonneg.mpr hα1),← ENNReal.ofReal_mul hα,
+      ← ENNReal.ofReal_add
+        (mul_nonneg (sub_nonneg.mpr hα1) (Real.rpow_nonneg (hB n) r))
+        (mul_nonneg hα (Real.rpow_nonneg (hB (-n)) r))]
     exact ENNReal.ofReal_le_ofReal hh
   have hs := ENNReal.tsum_le_tsum hpoint
   rw [ENNReal.tsum_add,ENNReal.tsum_mul_left,ENNReal.tsum_mul_left] at hs
@@ -103,7 +108,7 @@ theorem convex_mixing_candidate : convexMixing := by
     intro F G hFG
     apply quotient_ge_one_candidate _ p q r F G hFG
     have he := convex_mix_energy_candidate r α h.hr h.hr1 hα hα1 (conv F G) (conv_nonnegative hFG.2.2.1 hFG.2.2.2.1)
-    exact (reverse_young_candidate d p q r h F G hFG).trans (ENNReal.rpow_le_rpow he (by positivity : 0 ≤ 1/r))
+    exact (reverse_young_candidate d p q r h F G hFG).trans (ENNReal.rpow_le_rpow he (one_div_nonneg.mpr h.hr.le))
 
 -- The actual two-point example, checked at all integer coordinates.
 theorem reflection_example_output_candidate :

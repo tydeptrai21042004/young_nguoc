@@ -46,7 +46,7 @@ theorem hartley_normalized_remainder_v5 (p q r : ℝ) (he : Interior p q r)
   have hM : massBound A B ≤ P := by
     unfold massBound
     rw [hmassA,hmassB,max_self]
-    exact mul_le_mul hF.2 hG.2 (by positivity) (by positivity)
+    exact mul_le_mul hF.2 hG.2 (quasiNorm_nonneg 1 G) (quasiNorm_nonneg p F)
   have hB0 : B ≠ 0 := by
     intro hz
     have hp := mul_pos (norm_positive_candidate hF.1 hFG.2.2.2.2.1)
@@ -70,7 +70,7 @@ theorem hartley_normalized_remainder_v5 (p q r : ℝ) (he : Interior p q r)
   have hBnorm : ENNReal.ofReal P ≤ extendedNorm r B := by
     have hh := reverse_young_group_candidate p q r he.admissible F (rev G) hRG
     rw [extendedNorm_of_mem_candidate hRG.1,extendedNorm_of_mem_candidate hRG.2.1,rev_norm_v5,
-        ← ENNReal.ofReal_mul (by positivity)] at hh
+        ← ENNReal.ofReal_mul (quasiNorm_nonneg p F)] at hh
     exact hh
   have hR : 0 < kappa r 1*(quasiNorm 2 B)^2/rpowR P (2-r) :=
     div_pos (mul_pos hK (pow_pos (norm_positive_candidate (memTwo_of_memOne_candidate hBm.1) hB0) 2))
@@ -100,7 +100,8 @@ theorem hartley_remainder_candidate : hartleyRemainder := by
   obtain ⟨_,_,hnf,hng,hnu⟩ := hartley_scaling_candidate h p q r hh he f g hf hg
   refine ⟨hmain.1,?_⟩
   rw [hnf,hng,hnu,extendedNorm_of_mem_candidate hF,extendedNorm_of_mem_candidate hG,
-    ← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+    ← ENNReal.ofReal_mul (Real.rpow_nonneg (by norm_num : (0:ℝ) ≤ 2) (1-1/r)),
+    ← ENNReal.ofReal_mul (mul_nonneg (Real.rpow_nonneg (by norm_num : (0:ℝ) ≤ 2) (1-1/r)) (quasiNorm_nonneg p F))]
   simpa [mul_assoc] using hmain.2
 
 theorem hartley_delta_zero_v5 : hartley (delta (0:ℤ)) (delta 0) = delta 0 := by
@@ -124,7 +125,8 @@ theorem global_hartley_bounds_candidate : globalHartleyBounds := by
     unfold quotient
     rw [ENNReal.le_div_iff_mul_le (Or.inl hz) (Or.inl ht)]
     rw [extendedNorm_of_mem_candidate hFG.1,extendedNorm_of_mem_candidate hFG.2.1,
-      ← ENNReal.ofReal_mul (by positivity),← ENNReal.ofReal_mul (by positivity)]
+      ← ENNReal.ofReal_mul (quasiNorm_nonneg p F),
+      ← ENNReal.ofReal_mul (Real.rpow_nonneg (by norm_num : (0:ℝ) ≤ 2) (1-1/r))]
     simpa [mul_assoc] using (hartley_normalized_remainder_v5 p q r he F G hFG).2.le
   · have hu := weighted_optimal_witness_candidate h p q r hh he (delta 0) (delta 0)
       (delta_eligible_candidate (0:ℤ) p q he.hp he.hq)

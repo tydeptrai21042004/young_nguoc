@@ -89,7 +89,8 @@ theorem pairY_energy_bound {ι : Type*} {σ : ι → ι} (hσ : Function.Involut
   have hp : ∀ i, (pairY σ A i)^2 ≤ (A i)^2+(reflect σ A i)^2 := by
     intro i
     by_cases hi : σ i=i
-    · simp [pairY,hi,reflect]; positivity
+    · simp only [pairY,if_pos hi,zero_pow (by decide : (2:ℕ) ≠ 0)]
+      exact add_nonneg (sq_nonneg _) (sq_nonneg _)
     · simp only [pairY,if_neg hi,sq_abs,reflect]
       nlinarith [mul_nonneg (ha i) (ha (σ i))]
   have hh := (pairY_summable hσ hA).tsum_le_tsum hp (hA.add (sqSummable_reflect hσ hA))
@@ -123,7 +124,9 @@ theorem energy_compatibility_candidate : energyCompatibility := by
   have hz : 0 ≤ z := Real.sqrt_nonneg _
   have hT := sqNorm_nonneg B
   have hf : 0 ≤ fixedSq σ B := by rw [← fixed_sq_eq]; exact sqSum_nonneg _
-  have hd : 0 ≤ imbalanceSq σ B := by rw [← imbalance_sq_eq]; positivity
+  have hd : 0 ≤ imbalanceSq σ B := by
+    rw [← imbalance_sq_eq]
+    exact div_nonneg (sqSum_nonneg _) (by norm_num)
   have hzsq : z^2=2*fixedSq σ B+imbalanceSq σ B := Real.sq_sqrt (by positivity)
   have husq : u^2+z^2=2*(sqNorm B)^2 := by
     dsimp [u]
