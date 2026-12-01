@@ -4,19 +4,19 @@ open scoped ENNReal BigOperators
 namespace ReverseYoung
 open Statement
 
-theorem mConst_positive_candidate (s rho : ℝ) (hs : 0<s) (hr : 1<rho) : 0<mConst s rho := by
-  have hc : 0<rho⁻¹ := inv_pos.mpr (by linarith)
-  have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by linarith : 0<rho)).2 hr
+theorem mConst_positive_candidate (s rho : ℝ) (hs : 0 < s) (hr : 1 < rho) : 0 < mConst s rho := by
+  have hc : 0 < rho⁻¹ := inv_pos.mpr (by linarith)
+  have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by linarith : 0 < rho)).2 hr
   unfold mConst
   exact div_pos (by norm_num) (Real.rpow_pos_of_pos (add_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos (by linarith) _)) _)
 
-theorem mConst_lt_one_candidate (s rho : ℝ) (hs : 0<s) (hs1 : s<1) (hr : 1<rho) : mConst s rho<1 := by
-  have hc : 0<rho⁻¹ := inv_pos.mpr (by linarith)
-  have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by linarith : 0<rho)).2 hr
+theorem mConst_lt_one_candidate (s rho : ℝ) (hs : 0 < s) (hs1 : s < 1) (hr : 1 < rho) : mConst s rho < 1 := by
+  have hc : 0 < rho⁻¹ := inv_pos.mpr (by linarith)
+  have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by linarith : 0 < rho)).2 hr
   let a := (1+rho⁻¹)/2
   let b := (1-rho⁻¹)/2
-  have ha : 0<a := by dsimp [a]; linarith
-  have hb : 0<b := by dsimp [b]; linarith
+  have ha : 0 < a := by dsimp [a]; linarith
+  have hb : 0 < b := by dsimp [b]; linarith
   have hab : a+b=1 := by dsimp [a,b]; ring
   have hconc := Real.strictConcaveOn_rpow hs hs1
   have h1 := hconc.2 (show (2:ℝ) ∈ Set.Ici 0 by norm_num) (show (0:ℝ) ∈ Set.Ici 0 by norm_num)
@@ -30,13 +30,13 @@ theorem mConst_lt_one_candidate (s rho : ℝ) (hs : 0<s) (hs1 : s<1) (hr : 1<rho
   rw [h4] at h2
   have hsum : rpowR 2 s < rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s := by
     linarith [show a*rpowR 2 s+b*rpowR 2 s=rpowR 2 s by rw [← add_mul,hab,one_mul]]
-  have h := Real.rpow_lt_rpow (by positivity : 0≤rpowR 2 s) hsum (by positivity : 0<1/s)
+  have h := Real.rpow_lt_rpow (by positivity : 0≤rpowR 2 s) hsum (by positivity : 0 < 1/s)
   rw [← Real.rpow_mul (by norm_num : (0:ℝ)≤2),show s*(1/s)=1 by field_simp [hs.ne'],Real.rpow_one] at h
   unfold mConst
-  exact (div_lt_one (by linarith : 0<rpowR (rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s) (1/s))).2 h
+  exact (div_lt_one (by linarith : 0 < rpowR (rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s) (1/s))).2 h
 
 -- Pair inequality in energy form, including the zero pair.
-theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0<s) (hs1 : s<1) (hr : 1<|1-2*α|)
+theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0 < s) (hs1 : s < 1) (hr : 1 < |1-2*α|)
     (ha : 0≤a) (hb : 0≤b) :
     rpowR (mConst s |1-2*α|) s*(rpowR a s+rpowR b s) ≤
       rpowR |(1-α)*a+α*b| s+rpowR |α*a+(1-α)*b| s := by
@@ -44,8 +44,8 @@ theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0<s) (hs1 : s<1) (hr
   · have hza : a=0 := by linarith
     have hzb : b=0 := by linarith
     simp [hza,hzb,Real.zero_rpow hs.ne']
-  have ht : 0<a+b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm hz)
-  have hden : 0<rpowR a s+rpowR b s := by
+  have ht : 0 < a+b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm hz)
+  have hden : 0 < rpowR a s+rpowR b s := by
     rcases lt_or_eq_of_le ha with h|h
     · exact add_pos_of_pos_of_nonneg (Real.rpow_pos_of_pos h _) (Real.rpow_nonneg hb _)
     · exact add_pos_of_nonneg_of_pos (Real.rpow_nonneg ha _) (Real.rpow_pos_of_pos (by linarith) _)
@@ -58,8 +58,8 @@ theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0<s) (hs1 : s<1) (hr
 
 -- Sum the pair inequalities over the entire group; each orbit is counted
 -- twice, including fixed points. No finite-support condition is needed.
-theorem mixing_energy_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0<s) (hs1 : s<1)
-    (hr : 1<|1-2*α|) (B : G → ℝ) (hB : Nonnegative B) :
+theorem mixing_energy_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0 < s) (hs1 : s < 1)
+    (hr : 1 < |1-2*α|) (B : G → ℝ) (hB : Nonnegative B) :
     ENNReal.ofReal (rpowR (mConst s |1-2*α|) s)*extendedEnergy s B ≤
       extendedEnergy s (fun n => (1-α)*B n+α*B (-n)) := by
   let c := ENNReal.ofReal (rpowR (mConst s |1-2*α|) s)
@@ -70,16 +70,26 @@ theorem mixing_energy_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 
     rw [ENNReal.ofReal_mul (Real.rpow_nonneg (mConst_positive_candidate s _ hs hr).le _),
       ENNReal.ofReal_add (Real.rpow_nonneg (hB n) _) (Real.rpow_nonneg (hB (-n)) _),
       ENNReal.ofReal_add (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _)] at hh
-    simpa [c,b,u,abs_of_nonneg (hB _),add_comm,mul_comm] using hh
+    change ENNReal.ofReal (rpowR (mConst s |1-2*α|) s) *
+      (ENNReal.ofReal (rpowR |B n| s) + ENNReal.ofReal (rpowR |B (-n)| s)) ≤
+      ENNReal.ofReal (rpowR |(1-α)*B n+α*B (-n)| s) +
+        ENNReal.ofReal (rpowR |(1-α)*B (-n)+α*B (-(-n))| s)
+    rw [neg_neg,abs_of_nonneg (hB n),abs_of_nonneg (hB (-n)),
+      show (1-α)*B (-n)+α*B n = α*B n+(1-α)*B (-n) by ring]
+    exact hh
   have hh := ENNReal.tsum_le_tsum hp
   rw [ENNReal.tsum_mul_left,ENNReal.tsum_add,ENNReal.tsum_add] at hh
   let e : G ≃ G := ⟨Neg.neg,Neg.neg,neg_neg,neg_neg⟩
   change c*((∑' n,b n)+(∑' n,b (e n)))≤(∑' n,u n)+(∑' n,u (e n)) at hh
-  rw [e.tsum_eq b,e.tsum_eq u,← mul_two,← mul_two,← mul_assoc] at hh
-  exact (ENNReal.mul_le_mul_right (by norm_num : (2:ℝ≥0∞)≠0) (by norm_num : (2:ℝ≥0∞)≠⊤)).1 hh
+  rw [show (∑' n,b (e n))=∑' n,b n from e.tsum_eq b,
+    show (∑' n,u (e n))=∑' n,u n from e.tsum_eq u] at hh
+  have hcancel : (2:ℝ≥0∞)*(c*(∑' n,b n)) ≤ 2*(∑' n,u n) := by
+    simpa only [two_mul,mul_add] using hh
+  exact (ENNReal.mul_le_mul_left (by norm_num : (2:ℝ≥0∞) ≠ 0)
+    (by norm_num : (2:ℝ≥0∞) ≠ ⊤)).1 hcancel
 
-theorem mixing_norm_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0<s) (hs1 : s<1)
-    (hr : 1<|1-2*α|) (B : G → ℝ) (hB : Nonnegative B) :
+theorem mixing_norm_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0 < s) (hs1 : s < 1)
+    (hr : 1 < |1-2*α|) (B : G → ℝ) (hB : Nonnegative B) :
     ENNReal.ofReal (mConst s |1-2*α|)*extendedNorm s B ≤
       extendedNorm s (fun n => (1-α)*B n+α*B (-n)) := by
   have hh := mixing_energy_candidate s α hs hs1 hr B hB
@@ -89,7 +99,7 @@ theorem mixing_norm_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0<
     ← ENNReal.rpow_mul,← ENNReal.rpow_mul,show 1/s*s=1 by field_simp [hs.ne'],ENNReal.rpow_one,ENNReal.rpow_one]
   exact hh
 
-theorem mixing_lower_candidate (d : ℕ) (p q r α : ℝ) (h : Admissible p q r) (hr1 : r<1) (hr : 1<|1-2*α|) :
+theorem mixing_lower_candidate (d : ℕ) (p q r α : ℝ) (h : Admissible p q r) (hr1 : r < 1) (hr : 1 < |1-2*α|) :
     ENNReal.ofReal (mConst r |1-2*α|) ≤ optimal (mix (G := Lattice d) α) p q r := by
   apply optimal_lower_candidate
   intro F G hFG
@@ -104,11 +114,11 @@ noncomputable def mixingWitness {G : Type*} (n : G) [Neg G] (rho : ℝ) : G → 
   fun k => (1+rho⁻¹)*delta n k+(1-rho⁻¹)*delta (-n) k
 
 theorem mixing_witness_energy_candidate {G : Type*} [Neg G] (n : G) (hn : n≠-n) (s rho : ℝ)
-    (hs : 0<s) (hr : 1<rho) :
+    (hs : 0 < s) (hr : 1 < rho) :
     MemSeq s (mixingWitness n rho) ∧ energy s (mixingWitness n rho)=rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s := by
   classical
-  have hc : 0<rho⁻¹ := inv_pos.mpr (by linarith)
-  have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by linarith : 0<rho)).2 hr
+  have hc : 0 < rho⁻¹ := inv_pos.mpr (by linarith)
+  have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by linarith : 0 < rho)).2 hr
   have hh := energy_finite_support s hs (mixingWitness n rho) ({n,-n}:Finset G) (by
     intro k hk
     have h1 : k≠n := by intro h; apply hk; simp [h]
@@ -133,18 +143,20 @@ theorem conv_delta_right_candidate {G : Type*} [AddCommGroup G] (k n : G) (F : G
     simp [delta,hh]
 
 theorem mixing_witness_output_candidate {G : Type*} [AddCommGroup G] (n : G) (hn : n≠-n) (α : ℝ)
-    (hr : 1<|1-2*α|) :
+    (hr : 1 < |1-2*α|) :
     let W := mixingWitness n |1-2*α|
     let k := if 0≤1-2*α then n else -n
     mix α (delta 0) W = (fun i => 2*delta k i) ∧ mix α W (delta 0)=(fun i => 2*delta k i) := by
   classical
   dsimp only
+  have hzero : 1-2*α ≠ 0 := by
+    intro hz
+    simp [hz] at hr
   have hside : (1-2*α)/|1-2*α| = if 0≤1-2*α then 1 else -1 := by
     split_ifs with h
-    · rw [abs_of_nonneg h,div_self]; intro hz; simp [hz] at hr
+    · rw [abs_of_nonneg h,div_self hzero]
     · rw [abs_of_nonpos (le_of_not_ge h)]
-      have hh : 1-2*α≠0 := by linarith
-      field_simp [hh]
+      field_simp [hzero] <;> ring
   have hleft : (1-α)*(1+|1-2*α|⁻¹)+α*(1-|1-2*α|⁻¹)=1+(1-2*α)/|1-2*α| := by ring
   have hright : (1-α)*(1-|1-2*α|⁻¹)+α*(1+|1-2*α|⁻¹)=1-(1-2*α)/|1-2*α| := by ring
   have hW : mix α (delta 0) (mixingWitness n |1-2*α|)=fun i => 2*delta (if 0≤1-2*α then n else -n) i := by
@@ -162,14 +174,14 @@ theorem mixing_witness_output_candidate {G : Type*} [AddCommGroup G] (n : G) (hn
         split_ifs <;> simp [hn,Ne.symm hn]
       · have hni : -i≠n := by intro h; apply hj; simpa using congrArg Neg.neg h
         have hnj : -i≠-n := by intro h; apply hi; simpa using congrArg Neg.neg h
-        simp [mixingWitness,delta,hi,hj,hni,hnj]
-        split_ifs <;> simp [hi,hj]
+        simp [mixingWitness,delta,hi,hj,hni,hnj] <;>
+          split_ifs <;> simp [hi,hj]
   refine ⟨hW,?_⟩
   have he : mix α (mixingWitness n |1-2*α|) (delta 0)=mix α (delta 0) (mixingWitness n |1-2*α|) := by
     funext i; simp [mix,conv_delta_right_candidate,conv_delta_left_candidate]
   exact he.trans hW
 
-theorem mixing_upper_candidate (d : ℕ) (hd : 0<d) (p q r α : ℝ) (h : Admissible p q r) (hr : 1<|1-2*α|) :
+theorem mixing_upper_candidate (d : ℕ) (hd : 0 < d) (p q r α : ℝ) (h : Admissible p q r) (hr : 1 < |1-2*α|) :
     optimal (mix (G := Lattice d) α) p q r ≤ ENNReal.ofReal (mConst p |1-2*α|) ∧
     optimal (mix (G := Lattice d) α) p q r ≤ ENNReal.ofReal (mConst q |1-2*α|) := by
   classical
@@ -182,14 +194,20 @@ theorem mixing_upper_candidate (d : ℕ) (hd : 0<d) (p q r α : ℝ) (h : Admiss
   let W := mixingWitness n rho
   let k := if 0≤1-2*α then n else -n
   have hWn : Nonnegative W := by
-    have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
-    have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
-    intro i; dsimp [W,mixingWitness]; unfold delta
-    split <;> split <;> nlinarith
+    have hc : 0 < rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
+    have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
+    have hplus : 0 ≤ 1+rho⁻¹ := by linarith
+    have hminus : 0 ≤ 1-rho⁻¹ := by linarith
+    have hdelta (k i : Lattice d) : 0 ≤ delta k i := by
+      unfold delta
+      split <;> norm_num
+    intro i
+    change 0 ≤ (1+rho⁻¹)*delta n i+(1-rho⁻¹)*delta (-n) i
+    exact add_nonneg (mul_nonneg hplus (hdelta _ _)) (mul_nonneg hminus (hdelta _ _))
   have hW0 : W≠0 := by
     intro hz
     have he := congrFun hz n
-    have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
+    have hc : 0 < rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
     simp [W,mixingWitness,delta,hn] at he
     linarith
   have hWp := mixing_witness_energy_candidate n hn p rho h.hp hr
@@ -214,13 +232,13 @@ theorem mixing_upper_candidate (d : ℕ) (hd : 0<d) (p q r α : ℝ) (h : Admiss
   unfold quasiNorm at heP heQ
   rw [hWp.2] at heP
   rw [hWq.2] at heQ
-  have hp : 0<rpowR (rpowR (1+rho⁻¹) p+rpowR (1-rho⁻¹) p) (1/p) := by
-    have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
-    have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
+  have hp : 0 < rpowR (rpowR (1+rho⁻¹) p+rpowR (1-rho⁻¹) p) (1/p) := by
+    have hc : 0 < rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
+    have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
     exact Real.rpow_pos_of_pos (add_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos (by linarith) _)) _
-  have hq : 0<rpowR (rpowR (1+rho⁻¹) q+rpowR (1-rho⁻¹) q) (1/q) := by
-    have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
-    have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
+  have hq : 0 < rpowR (rpowR (1+rho⁻¹) q+rpowR (1-rho⁻¹) q) (1/q) := by
+    have hc : 0 < rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
+    have hc1 : rho⁻¹ < 1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
     exact Real.rpow_pos_of_pos (add_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos (by linarith) _)) _
   unfold mConst
   rw [ENNReal.ofReal_div_of_pos hp,ENNReal.ofReal_div_of_pos hq]
@@ -235,8 +253,10 @@ theorem interior_mixing_candidate : interiorMixing := by
     · rw [min_eq_left hle]; exact hu.1
     · rw [min_eq_right hle]; exact hu.2
   · have hlt := mConst_lt_one_candidate p _ h.hp h.hp1 hr
+    have hn : 0 ≤ min (mConst p |1-2*α|) (mConst q |1-2*α|) :=
+      le_min (mConst_positive_candidate p _ h.hp hr).le (mConst_positive_candidate q _ h.hq hr).le
     have hh : ENNReal.ofReal (min (mConst p |1-2*α|) (mConst q |1-2*α|)) < ENNReal.ofReal 1 :=
-      (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by norm_num : (0:ℝ)≤1)).2 ((min_le_left _ _).trans_lt hlt)
+      (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hn).2 ((min_le_left _ _).trans_lt hlt)
     simpa using hh
 
 theorem endpoint_mixing_candidate : endpointMixing := by

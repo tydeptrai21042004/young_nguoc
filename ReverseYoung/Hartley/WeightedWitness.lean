@@ -98,13 +98,21 @@ theorem four_output_energy_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) :
   norm_num [fourOutput,delta,abs_of_nonneg ht.le,abs_of_nonneg (show 0≤1+t by linarith),abs_of_nonneg (show 0≤1+2*t by linarith)] <;> ring
 
 theorem four_bound_candidate : fourBound := by
-  intro h p q r hh he t ht
+  intro h p q r t hh he ht
   let F := delta (-1:ℤ)
   let G := fourInput t
   have hF := delta_eligible_candidate (-1:ℤ) p q he.hp he.hq
   have hGin := four_input_energy_candidate q t he.hq ht
   have hGn : Nonnegative G := by
-    intro n; dsimp [G,fourInput]; unfold delta; split <;> split <;> split <;> positivity
+    have hd (k n : ℤ) : 0 ≤ delta k n := by
+      classical
+      unfold delta
+      split <;> norm_num
+    have ht2 : 0 ≤ 1+2*t := by linarith
+    intro n
+    change 0 ≤ t*delta (-3:ℤ) n+(1+2*t)*delta (-1:ℤ) n+delta (1:ℤ) n+t*delta (3:ℤ) n
+    exact add_nonneg (add_nonneg (add_nonneg (mul_nonneg ht.le (hd _ _))
+      (mul_nonneg ht2 (hd _ _))) (hd _ _)) (mul_nonneg ht.le (hd _ _))
   have hG0 : G ≠ 0 := by
     intro hz; have hv := congrFun hz (1:ℤ); norm_num [G,fourInput,delta] at hv
   have hFG : Eligible p q F G := ⟨hF.1,hGin.1,hF.2.2.1,hGn,hF.2.2.2.2.1,hG0⟩
@@ -135,10 +143,12 @@ theorem geometric_bound_candidate : geometricBounds := by
     intro n
     dsimp [G,oddSequence]
     rcases oddEvenEquiv.symm n with j|j
-    · simp [x] <;> positivity
+    · change 0 ≤ (1-t)*t^j
+      exact mul_nonneg (sub_nonneg.mpr ht1.le) (pow_nonneg ht.le j)
     · rcases j with j|j
-      · simp [y] <;> positivity
-      · simp
+      · change 0 ≤ (1+t)*t^j
+        exact mul_nonneg (by linarith) (pow_nonneg ht.le j)
+      · exact le_rfl
   have hG0 : G ≠ 0 := by
     intro hz
     have hh0 := (odd_sequence_data_candidate x y).2.1 0

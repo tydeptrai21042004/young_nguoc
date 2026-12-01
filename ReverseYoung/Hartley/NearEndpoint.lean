@@ -19,8 +19,14 @@ theorem four_endpoint_lt_candidate (q t : ℝ) (hq : 0<q) (hq1 : q<1) (ht : 0<t)
     linarith
   let A := rpowR t q+rpowR (1+t) q+rpowR (1+2*t) q
   let B := 2*rpowR t q+1+rpowR (1+2*t) q
-  have hA : 0<A := by dsimp [A]; positivity
-  have hB : 0<B := by dsimp [B]; positivity
+  have hA : 0<A := by
+    dsimp [A]
+    exact add_pos (add_pos (Real.rpow_pos_of_pos ht _) (Real.rpow_pos_of_pos (by linarith) _))
+      (Real.rpow_pos_of_pos (by linarith) _)
+  have hB : 0<B := by
+    dsimp [B]
+    exact add_pos (add_pos (mul_pos (by norm_num) (Real.rpow_pos_of_pos ht _)) (by norm_num))
+      (Real.rpow_pos_of_pos (by linarith) _)
   have hab : A<B := by dsimp [A,B]; linarith
   unfold fourQ
   exact (div_lt_one (Real.rpow_pos_of_pos hB _)).2 (Real.rpow_lt_rpow hA.le hab (by positivity))
@@ -34,10 +40,13 @@ theorem four_quotient_continuous_candidate (q t : ℝ) (hq : 0<q) (ht : 0<t) :
   have h3 : Continuous (fun r : ℝ => rpowR (1+2*t) r) := Real.continuous_const_rpow ht2.ne'
   have hA := ((h1.add h2).add h3).continuousAt (x := q)
   have hB : ContinuousAt (fun r : ℝ => 1/r) q := continuousAt_const.div continuousAt_id hq.ne'
-  have hpos : 0<rpowR t q+rpowR (1+t) q+rpowR (1+2*t) q := by positivity
+  have hpos : 0 < rpowR t q+rpowR (1+t) q+rpowR (1+2*t) q :=
+    add_pos (add_pos (Real.rpow_pos_of_pos ht _) (Real.rpow_pos_of_pos ht1 _)) (Real.rpow_pos_of_pos ht2 _)
   have hn : ContinuousAt (fun r : ℝ => rpowR (rpowR t r+rpowR (1+t) r+rpowR (1+2*t) r) (1/r)) q :=
     hA.rpow hB (Or.inl hpos.ne')
-  have hd : 0<rpowR (2*rpowR t q+1+rpowR (1+2*t) q) (1/q) := by positivity
+  have hd : 0 < rpowR (2*rpowR t q+1+rpowR (1+2*t) q) (1/q) :=
+    Real.rpow_pos_of_pos (add_pos (add_pos (mul_pos (by norm_num) (Real.rpow_pos_of_pos ht _))
+      (by norm_num)) (Real.rpow_pos_of_pos ht2 _)) _
   exact hn.div continuousAt_const hd.ne'
 
 -- Parameterize admissible r by p and use continuity at p=1.
@@ -72,9 +81,18 @@ theorem near_endpoint_candidate : nearEndpoint := by
     have h := le_abs_self (fourQ q r t-fourQ q q t)
     dsimp [e] at hnear
     linarith
-  have hb := four_bound_candidate h p q r hh hepr t ht
+  have hb := four_bound_candidate h p q r t hh hepr ht
   have hn : ENNReal.ofReal (fourQ q r t)<(1:ℝ≥0∞) := by
     rw [← ENNReal.ofReal_one]
-    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by norm_num : (0:ℝ)≤1)).2 hhQ
+    have hbase1 : 0 ≤ 1+t := by linarith
+    have hbase2 : 0 ≤ 1+2*t := by linarith
+    have hQn : 0 ≤ fourQ q r t := by
+      unfold fourQ
+      exact div_nonneg
+        (Real.rpow_nonneg (add_nonneg (add_nonneg (Real.rpow_nonneg ht.le _)
+          (Real.rpow_nonneg hbase1 _)) (Real.rpow_nonneg hbase2 _)) _)
+        (Real.rpow_nonneg (add_nonneg (add_nonneg (mul_nonneg (by norm_num)
+          (Real.rpow_nonneg ht.le _)) (by norm_num)) (Real.rpow_nonneg hbase2 _)) _)
+    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hQn).2 hhQ
   exact hb.trans_lt hn
 end ReverseYoung

@@ -44,8 +44,8 @@ theorem boundary_input_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤
   have hy : Nonnegative y := fun j => add_nonneg (hc.1 j) (hc.1 (j+1))
   have hxt (j : ℕ) : x (j+1)=a*(1-t)*t^j := by simp [x,boundaryX,boundaryS,pow_succ] <;> ring
   have hyt (j : ℕ) : y (j+1)=a*(1+t)*t^j := by simp [y,boundaryY,boundaryS,pow_succ] <;> ring
-  have hxs := geometric_power_sum_candidate p t (a*(1-t)) hp ht ht1 (by positivity)
-  have hys := geometric_power_sum_candidate p t (a*(1+t)) hp ht ht1 (by positivity)
+  have hxs := geometric_power_sum_candidate p t (a*(1-t)) hp ht ht1 (mul_nonneg ha.le (sub_nonneg.mpr ht1.le))
+  have hys := geometric_power_sum_candidate p t (a*(1+t)) hp ht ht1 (mul_nonneg ha.le (by linarith))
   have hxsum := prepend_summable_candidate (fun j => rpowR (x j) p) (by simpa only [hxt] using hxs.1)
   have hysum := prepend_summable_candidate (fun j => rpowR (y j) p) (by simpa only [hyt] using hys.1)
   have hm := odd_sequence_mem_candidate p hp x y hx hy hxsum.1 hysum.1
