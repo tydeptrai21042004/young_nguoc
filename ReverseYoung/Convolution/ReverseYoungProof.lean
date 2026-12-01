@@ -73,8 +73,8 @@ theorem reverse_young_term_candidate (p q r a b A B C : ℝ)
   rw [Real.div_rpow (mul_nonneg ha hb) hC.le r, Real.mul_rpow ha hb,
     Real.div_rpow (Real.rpow_nonneg ha p) hA.le (1-r/p), Real.div_rpow (Real.rpow_nonneg hb q) hB.le (1-r/q),
     ← Real.rpow_mul ha, ← Real.rpow_mul hb] at ham
-  have hpa : p*(1-r/p)=p-r := by field_simp [h.hp.ne']; ring
-  have hqb : q*(1-r/q)=q-r := by field_simp [h.hq.ne']; ring
+  have hpa : p*(1-r/p)=p-r := by field_simp [h.hp.ne'] <;> ring
+  have hqb : q*(1-r/q)=q-r := by field_simp [h.hq.ne'] <;> ring
   rw [hpa,hqb] at ham
   have hap : rpowR a r * rpowR a (p-r)=rpowR a p := by
     rw [← Real.rpow_add ha', show r+(p-r)=p by ring]
@@ -129,7 +129,11 @@ theorem reverse_young_row_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
   let u : G → ℝ := fun m => F m*H (n-m)/C
   let v : G → ℝ := fun m => a m/A
   let w : G → ℝ := fun m => b (n-m)/B
-  let e : G ≃ G := ⟨fun m => n-m, fun m => n-m, by intro m; abel, by intro m; abel⟩
+  let e : G ≃ G :=
+    { toFun := fun m => n - m
+      invFun := fun m => n - m
+      left_inv := fun m => sub_sub_cancel n m
+      right_inv := fun m => sub_sub_cancel n m }
   have hbr : Summable (fun m => b (n-m)) := hb.comp_injective e.injective
   have hu := hs.div_const C
   have hv := ha.div_const A
@@ -143,7 +147,8 @@ theorem reverse_young_row_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
   have hbound (m : G) : a m*b (n-m)/D ≤ r*u m+(1-r/p)*v m+(1-r/q)*w m :=
     reverse_young_term_candidate p q r (F m) (H (n-m)) A B C h (hFn m) (hHn (n-m)) hA hB hC
   have hsum := (hs'.div_const D).tsum_le_tsum hbound (((hu.mul_left r).add (hv.mul_left (1-r/p))).add (hw.mul_left (1-r/q)))
-  change (∑' m,a m*b (n-m)/D) ≤ (∑' m,r*u m+(1-r/p)*v m+(1-r/q)*w m) at hsum
+  change tsum (fun m : G => a m * b (n - m) / D) ≤
+    tsum (fun m : G => r * u m + (1 - r / p) * v m + (1 - r / q) * w m) at hsum
   rw [tsum_div_const, ((hu.mul_left r).add (hv.mul_left (1-r/p))).tsum_add (hw.mul_left (1-r/q)),
     (hu.mul_left r).tsum_add (hv.mul_left (1-r/p)),tsum_mul_left,tsum_mul_left,tsum_mul_left,hsumu,hsumv,hsumw] at hsum
   have hweights := (admissible_weights_candidate h).2.2

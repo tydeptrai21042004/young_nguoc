@@ -50,7 +50,8 @@ theorem abs_product_summable_v5 {G : Type*} (f g : G → ℝ)
 
 theorem conv_comm_v5 {G : Type*} [AddCommGroup G] (f g : G → ℝ) : conv f g = conv g f := by
   funext n
-  let e : G ≃ G := ⟨fun i => n-i, fun i => n-i, by intro i; abel, by intro i; abel⟩
+  let e : G ≃ G := ⟨fun i => n-i, fun i => n-i,
+    fun i => sub_sub_cancel n i, fun i => sub_sub_cancel n i⟩
   unfold conv
   calc
     (∑' i, f i * g (n-i)) = ∑' i, g (n-i) * f i := by
@@ -75,8 +76,17 @@ theorem conv_assoc_v5 {G : Type*} [AddCommGroup G] (f g h : G → ℝ)
     (hf : MemSeq 1 f) (hg : MemSeq 1 g) (hh : MemSeq 1 h) :
     conv (conv f g) h = conv f (conv g h) := by
   funext n
-  let e : G × G ≃ G × G := ⟨fun ij => (ij.2,ij.1-ij.2),fun ij => (ij.1+ij.2,ij.1),
-    by intro ij; ext <;> dsimp <;> abel, by intro ij; ext <;> dsimp <;> abel⟩
+  let e : G × G ≃ G × G :=
+    { toFun := fun ij => (ij.2, ij.1 - ij.2)
+      invFun := fun ij => (ij.1 + ij.2, ij.1)
+      left_inv := by
+        rintro ⟨j, i⟩
+        change (i + (j - i), i) = (j, i)
+        rw [add_comm i (j - i), sub_add_cancel]
+      right_inv := by
+        rintro ⟨i, j⟩
+        change (i, i + j - i) = (i, j)
+        rw [add_comm i j, add_sub_cancel_right] }
   let D : G × G → ℝ := fun ij => f ij.2 * g (ij.1-ij.2) * h (n-ij.1)
   have hdom := ((abs_product_summable_v5 f g hf hg).comp_injective e.injective).mul_right (quasiNorm 1 h)
   have hs : Summable D := by
@@ -94,7 +104,8 @@ theorem conv_assoc_v5 {G : Type*} [AddCommGroup G] (f g h : G → ℝ)
     _ = ∑' i, ∑' j, f i*g (j-i)*h (n-j) := hswap
     _ = ∑' i, f i * conv g h (n-i) := by
       congr 1; funext i
-      let tr : G ≃ G := ⟨fun j => j+i,fun j => j-i,by intro j; abel,by intro j; abel⟩
+      let tr : G ≃ G := ⟨fun j => j+i, fun j => j-i,
+        fun j => add_sub_cancel_right j i, fun j => sub_add_cancel j i⟩
       calc
         (∑' j, f i*g (j-i)*h (n-j)) = ∑' j, f i*g ((j+i)-i)*h (n-(j+i)) := (tr.tsum_eq _).symm
         _ = ∑' j, f i*(g j*h ((n-i)-j)) := by
