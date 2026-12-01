@@ -13,8 +13,10 @@ theorem energy_finite_support {ι : Type*} (r : ℝ) (hr : 0 < r) (f : ι → �
   have hz : ∀ i, i ∉ s → rpowR |f i| r=0 := by
     intro i hi
     simp [hs i hi,Real.zero_rpow hr.ne']
-  have hh := hasSum_sum_of_ne_finset_zero hz
-  exact ⟨⟨hr,hh.summable⟩,hh.tsum_eq⟩
+  have hh : HasSum (fun i : ι => rpowR |f i| r)
+      (∑ i ∈ s, rpowR |f i| r) :=
+    hasSum_sum_of_ne_finset_zero hz
+  exact ⟨⟨hr, hh.summable⟩, hh.tsum_eq⟩
 
 theorem extendedEnergy_eq_of_mem {ι : Type*} {r : ℝ} {f : ι → ℝ} (h : MemSeq r f) :
     extendedEnergy r f = ENNReal.ofReal (energy r f) := by
