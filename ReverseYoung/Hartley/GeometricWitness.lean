@@ -30,7 +30,8 @@ theorem odd_sequence_mem_candidate (p : ℝ) (hp : 0 < p) (x y : ℕ → ℝ)
   have h1 : Summable (f ∘ Sum.inl) := by simpa [f,Function.comp_def,abs_of_nonneg (hx _)] using hxs
   have h2 : Summable ((f ∘ Sum.inr) ∘ Sum.inl) := by simpa [f,Function.comp_def,abs_of_nonneg (hy _)] using hys
   have h3 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := by simp [f,Function.comp_def,Real.zero_rpow hp.ne']
-  have hf := h1.sum (h2.sum h3)
+  have hright : Summable (f ∘ Sum.inr) := Summable.sum (f ∘ Sum.inr) h2 h3
+  have hf : Summable f := Summable.sum f h1 hright
   refine ⟨hp,?_⟩
   exact hf.comp_injective oddEvenEquiv.symm.injective
 

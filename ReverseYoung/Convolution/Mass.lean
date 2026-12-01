@@ -41,7 +41,7 @@ theorem memOne_of_small_exponent {ι : Type*} {p : ℝ} {f : ι → ℝ} (hp : 0
     · simp [hi,Real.zero_rpow hp.ne']
     have hpos := abs_pos.mpr hi
     have hmono := Real.rpow_le_rpow (abs_nonneg (f i)) (hpoint i) (sub_nonneg.mpr hp1)
-    have hh := mul_le_mul_of_nonneg_right hmono (Real.rpow_nonneg (abs_nonneg _) p)
+    have hh := mul_le_mul_of_nonneg_right hmono (Real.rpow_nonneg (abs_nonneg (f i)) p)
     rw [← Real.rpow_add hpos,show 1-p+p=1 by ring,Real.rpow_one] at hh
     exact hh
   have hs : Summable (fun i => |f i|) := Summable.of_nonneg_of_le (fun i => abs_nonneg _) hpoint' (hf.2.mul_left _)

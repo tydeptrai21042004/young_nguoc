@@ -132,9 +132,9 @@ theorem even_energy_decomposition (q : ℝ) (hq : 0<q) (U : ℤ → ℝ) (a : �
   have hs2 : Summable ((f ∘ Sum.inr) ∘ Sum.inl) := by rw [h2]; exact summable_zero
   have hs3 : Summable (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inl) := by rw [h3]; exact hs
   have hs4 : Summable (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inr) := by rw [h4]; exact summable_zero
-  have hsr2 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := hs3.sum hs4
-  have hsr : Summable (f ∘ Sum.inr) := hs2.sum hsr2
-  have hf : Summable f := hs1.sum hsr
+  have hsr2 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := Summable.sum ((f ∘ Sum.inr) ∘ Sum.inr) hs3 hs4
+  have hsr : Summable (f ∘ Sum.inr) := Summable.sum (f ∘ Sum.inr) hs2 hsr2
+  have hf : Summable f := Summable.sum f hs1 hsr
   have hu : Summable (fun n : ℤ => rpowR |U n| q) := by
     convert hf.comp_injective evenOddEquiv.symm.injective using 1
     funext n; simp [f,Function.comp_def]
@@ -200,7 +200,10 @@ theorem chain_deficit_candidate : chainDeficit := by
   have hmerge (j : ℕ) : x j+y (j+1)=s j+s (j+2) := (chain_pair_output_candidate x y s hs.2.2.2.2.1 hs.2.2.2.2.2 j).2
   have ho := even_energy_decomposition q hq (hartley (delta (-1:ℤ)) G) (y 0) (fun j=>x j+y (j+1)) (hy 0)
     (fun j=>add_nonneg (hx j) (hy (j+1))) (by rw [hOut.1,hs.2.2.2.2.2 0]) hOut.2.2.1
-    (fun j=>by rw [hOut.2.1 j,hmerge j]) hOut.2.2.2 hVs
+    (fun j => by
+      change hartley (delta (-1:ℤ)) G (-2*((j:ℤ)+1)) = x j+y (j+1)
+      rw [hOut.2.1 j]
+      exact (hmerge j).symm) hOut.2.2.2 hVs
   have hYsum : (∑' j,rpowR (y j) q)=rpowR (y 0) q+(∑' j,Y j) := by
     simpa [Y] using hE.2.1.tsum_eq_zero_add
   have hid : energy q G-energy q (hartley (delta (-1:ℤ)) G)=(∑' j,deficitTerm q (x j) (y (j+1))) := by
