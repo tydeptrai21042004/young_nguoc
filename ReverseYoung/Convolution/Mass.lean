@@ -12,13 +12,13 @@ theorem memOne_of_small_exponent {ι : Type*} {p : ℝ} {f : ι → ℝ} (hp : 0
   let M := quasiNorm p f
   have hn : 0 ≤ S := tsum_nonneg (fun i => Real.rpow_nonneg (abs_nonneg (f i)) p)
   have hM : 0 ≤ M := Real.rpow_nonneg hn _
-  have hpow : Real.rpow M p = S := by
+  have hpow : rpowR M p = S := by
     dsimp [M,quasiNorm]
-    change Real.rpow (Real.rpow S (1/p)) p=S
+    change rpowR (rpowR S (1/p)) p=S
     rw [← Real.rpow_mul hn, show 1/p*p=1 by field_simp [hp.ne'],Real.rpow_one]
   have hpoint (i : ι) : |f i| ≤ M := by
     have hh := hf.2.le_tsum i (fun j _ => Real.rpow_nonneg (abs_nonneg _) p)
-    change Real.rpow |f i| p ≤ S at hh
+    change rpowR |f i| p ≤ S at hh
     rw [← hpow] at hh
     exact (Real.rpow_le_rpow_iff (abs_nonneg _) hM hp).1 hh
   by_cases hz : M=0
@@ -30,7 +30,7 @@ theorem memOne_of_small_exponent {ι : Type*} {p : ℝ} {f : ι → ℝ} (hp : 0
     subst f
     simp [MemSeq,quasiNorm,energy,Real.zero_rpow hp.ne',Real.zero_rpow (one_div_ne_zero hp.ne')]
   have hMp : 0 < M := lt_of_le_of_ne hM (Ne.symm hz)
-  have hpoint' (i : ι) : |f i| ≤ Real.rpow M (1-p)*Real.rpow |f i| p := by
+  have hpoint' (i : ι) : |f i| ≤ rpowR M (1-p)*rpowR |f i| p := by
     by_cases hi : f i=0
     · simp [hi,Real.zero_rpow hp.ne']
     have hpos := abs_pos.mpr hi
@@ -41,9 +41,9 @@ theorem memOne_of_small_exponent {ι : Type*} {p : ℝ} {f : ι → ℝ} (hp : 0
   have hs : Summable (fun i => |f i|) := Summable.of_nonneg_of_le (fun i => abs_nonneg _) hpoint' (hf.2.mul_left _)
   refine ⟨⟨by norm_num,by simpa only [Real.rpow_one] using hs⟩,?_⟩
   rw [mass_eq_tsum_abs]
-  have h := hs.tsum_le_tsum hpoint' (hf.2.mul_left (Real.rpow M (1-p)))
+  have h := hs.tsum_le_tsum hpoint' (hf.2.mul_left (rpowR M (1-p)))
   rw [tsum_mul_left] at h
-  change (∑' i,|f i|) ≤ Real.rpow M (1-p)*S at h
+  change (∑' i,|f i|) ≤ rpowR M (1-p)*S at h
   rw [← hpow,← Real.rpow_add hMp,show 1-p+p=1 by ring,Real.rpow_one] at h
   exact h
 

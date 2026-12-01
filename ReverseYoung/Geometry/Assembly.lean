@@ -6,7 +6,7 @@ namespace ReverseYoung
 theorem weighted_cauchy_candidate (u v K c : ℝ) (hK : 0 < K) (hc : 0 < c) :
     (u+v)^2 ≤ (K+1/c)*(u^2/K+c*v^2) := by
   have hKc : 0 < K*c := mul_pos hK hc
-  apply (mul_le_mul_right₀ hKc).mp
+  apply (mul_le_mul_iff_left₀ hKc).mp
   calc
     _ ≤ (u+v)^2*(K*c)+(u-K*c*v)^2 := by linarith only [sq_nonneg (u-K*c*v)]
     _ = _ := by field_simp [hK.ne',hc.ne'] <;> ring

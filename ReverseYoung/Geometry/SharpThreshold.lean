@@ -8,9 +8,9 @@ open Statement
 -- An exact finite-support evaluation lemma, used only for concrete witnesses.
 theorem energy_finite_support {ι : Type*} (r : ℝ) (hr : 0 < r) (f : ι → ℝ) (s : Finset ι)
     (hs : ∀ i, i ∉ s → f i=0) :
-    MemSeq r f ∧ energy r f = ∑ i ∈ s, Real.rpow |f i| r := by
+    MemSeq r f ∧ energy r f = ∑ i ∈ s, rpowR |f i| r := by
   classical
-  have hz : ∀ i, i ∉ s → Real.rpow |f i| r=0 := by
+  have hz : ∀ i, i ∉ s → rpowR |f i| r=0 := by
     intro i hi
     simp [hs i hi,Real.zero_rpow hr.ne']
   have hh := hasSum_sum_of_ne_finset_zero hz
@@ -23,7 +23,7 @@ theorem extendedEnergy_eq_of_mem {ι : Type*} {r : ℝ} {f : ι → ℝ} (h : Me
 noncomputable def thresholdA : ℤ → ℝ := fun i => 2*delta (1:ℤ) i
 noncomputable def thresholdB : ℤ → ℝ := fun i => delta (-1:ℤ) i+delta (1:ℤ) i
 
-theorem threshold_energyA (r : ℝ) (hr : 0 < r) : MemSeq r thresholdA ∧ energy r thresholdA = Real.rpow 2 r := by
+theorem threshold_energyA (r : ℝ) (hr : 0 < r) : MemSeq r thresholdA ∧ energy r thresholdA = rpowR 2 r := by
   classical
   have h := energy_finite_support r hr thresholdA ({1} : Finset ℤ) (by
     intro i hi
@@ -79,12 +79,12 @@ theorem sharp_threshold_candidate : sharpThreshold := by
     norm_num [Real.rpow_one]
   rw [threshold_coupled,extendedEnergy_eq_of_mem (threshold_energyA r hr).1,
     extendedEnergy_eq_of_mem (threshold_energyB r hr).1,(threshold_energyA r hr).2,(threshold_energyB r hr).2,hNb,hM,hs2]
-  have hc : Real.rpow 2 (r-1)*2=Real.rpow 2 r := by
+  have hc : rpowR 2 (r-1)*2=rpowR 2 r := by
     calc
-      _ = Real.rpow 2 (r-1)*Real.rpow 2 1 := by rw [Real.rpow_one]
+      _ = rpowR 2 (r-1)*rpowR 2 1 := by rw [Real.rpow_one]
       _ = _ := by rw [← Real.rpow_add (by norm_num : (0:ℝ)<2),show r-1+1=r by ring]
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (by norm_num) _),hc,
     ← ENNReal.ofReal_add (Real.rpow_nonneg (by norm_num) _) (by positivity)]
-  have hp : 0 < k*2/Real.rpow 2 (2-r) := by positivity
+  have hp : 0 < k*2/rpowR 2 (2-r) := by positivity
   exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.rpow_nonneg (by norm_num) _)).2 (by linarith)
 end ReverseYoung

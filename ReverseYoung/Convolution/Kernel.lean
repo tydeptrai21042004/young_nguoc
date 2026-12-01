@@ -99,7 +99,7 @@ theorem kernel_remainder_candidate : kernelRemainder := by
     (by norm_num) hsqrt (by norm_num) (by norm_num) (by simpa using hcontr) hM (by simpa using hBnorm)
   simp only [Real.one_rpow,div_one,one_mul] at htr
   have hK := positive_kappa_candidate r 1 he.hr he.hr1 (by norm_num) hsqrt
-  have hR : 0<kappa r 1*(quasiNorm 2 B)^2/Real.rpow P (2-r) := by
+  have hR : 0<kappa r 1*(quasiNorm 2 B)^2/rpowR P (2-r) := by
     have h2 := norm_positive_candidate (memTwo_of_memOne_candidate hBm.1) hB0
     exact div_pos (mul_pos hK (pow_pos h2 2)) (Real.rpow_pos_of_pos hP _)
   exact ⟨htr.1,strict_remainder_norm_candidate r P _ he.hr hP hR B (coupled Neg.neg A B) hBnorm htr.1⟩

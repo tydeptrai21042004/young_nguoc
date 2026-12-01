@@ -6,19 +6,19 @@ open Statement
 -- Strict concavity of the chord, at interior points only.
 theorem normalized_chord_strict_candidate (r z : ℝ) (hr : 0 < r) (hr1 : r < 1)
     (hz : 0 < z) (hz1 : z < 1) :
-    Real.rpow 2 r < Real.rpow (2-z) r+(Real.rpow 2 r-1)*Real.rpow z r := by
+    rpowR 2 r < rpowR (2-z) r+(rpowR 2 r-1)*rpowR z r := by
   have hconc := Real.strictConcaveOn_rpow hr hr1
   have h1 := hconc.2 (show (2:ℝ) ∈ Set.Ici 0 by norm_num) (show (1:ℝ) ∈ Set.Ici 0 by norm_num)
     (by norm_num : (2:ℝ)≠1) (sub_pos.mpr hz1) hz (by ring : 1-z+z=1)
   simp only [smul_eq_mul,Real.one_rpow,mul_one] at h1
   rw [show (1-z)*2+z=2-z by ring] at h1
-  have hzpow : z ≤ Real.rpow z r := Real.self_le_rpow_of_le_one hz.le hz1.le hr1.le
-  have hc : 0 ≤ Real.rpow 2 r-1 := sub_nonneg.mpr (Real.one_le_rpow (by norm_num) hr.le)
+  have hzpow : z ≤ rpowR z r := Real.self_le_rpow_of_le_one hz.le hz1.le hr1.le
+  have hc : 0 ≤ rpowR 2 r-1 := sub_nonneg.mpr (Real.one_le_rpow (by norm_num) hr.le)
   have hm := mul_nonneg hc (sub_nonneg.mpr hzpow)
   nlinarith only [h1,hm]
 
 theorem scalar_pair_abs_candidate (r X Y : ℝ) (hX : 0 ≤ X) :
-    Real.rpow |X+Y| r+Real.rpow |X-Y| r=Real.rpow (X+|Y|) r+Real.rpow |X-|Y|| r := by
+    rpowR |X+Y| r+rpowR |X-Y| r=rpowR (X+|Y|) r+rpowR (abs (X - abs Y)) r := by
   rcases le_total 0 Y with hy|hy
   · rw [abs_of_nonneg hy,abs_of_nonneg (add_nonneg hX hy)]
   · have hx : 0 ≤ X-Y := sub_nonneg.mpr (hy.trans hX)
@@ -27,20 +27,20 @@ theorem scalar_pair_abs_candidate (r X Y : ℝ) (hX : 0 ≤ X) :
 
 theorem scalar_eq_scaled_candidate (r X Y : ℝ) (hr : 0 < r) (hX : 0 ≤ X) :
     scalarLHS r X Y=scalarRHS r X Y ↔
-      Real.rpow (X+|Y|) r+(Real.rpow 2 r-1)*Real.rpow |X-|Y|| r=Real.rpow 2 r*Real.rpow X r := by
-  have htwo : 0 < Real.rpow 2 r := by positivity
-  have hmul : Real.rpow 2 r*Real.rpow 2 (-r)=1 := by
+      rpowR (X+|Y|) r+(rpowR 2 r-1)*rpowR (abs (X - abs Y)) r=rpowR 2 r*rpowR X r := by
+  have htwo : 0 < rpowR 2 r := by positivity
+  have hmul : rpowR 2 r*rpowR 2 (-r)=1 := by
     rw [← Real.rpow_add (by norm_num : (0:ℝ)<2),add_neg_cancel,Real.rpow_zero]
-  have hc : Real.rpow 2 r*cCoeff r=2-Real.rpow 2 r := by
+  have hc : rpowR 2 r*cCoeff r=2-rpowR 2 r := by
     unfold cCoeff
     rw [mul_sub,← Real.rpow_add (by norm_num : (0:ℝ)<2),show r+(1-r)=1 by ring,Real.rpow_one,mul_one]
   unfold scalarLHS scalarRHS
   rw [scalar_pair_abs_candidate r X Y hX]
   constructor
   · intro h
-    have hh := congrArg (fun x : ℝ => Real.rpow 2 r*x) h
-    change Real.rpow 2 r*(Real.rpow 2 (-r)*(Real.rpow (X+|Y|) r+Real.rpow |X-|Y|| r)) =
-      Real.rpow 2 r*(Real.rpow X r+cCoeff r*Real.rpow |X-|Y|| r) at hh
+    have hh := congrArg (fun x : ℝ => rpowR 2 r*x) h
+    change rpowR 2 r*(rpowR 2 (-r)*(rpowR (X+|Y|) r+rpowR (abs (X - abs Y)) r)) =
+      rpowR 2 r*(rpowR X r+cCoeff r*rpowR (abs (X - abs Y)) r) at hh
     rw [← mul_assoc,hmul,one_mul,mul_add,← mul_assoc,hc] at hh
     linarith
   · intro h
@@ -53,8 +53,8 @@ theorem scalar_equality_candidate : scalarEquality := by
   rw [scalar_eq_scaled_candidate r X Y hr hX.le]
   let w := |Y|
   have hw : 0 ≤ w := abs_nonneg _
-  have hc : 0 < Real.rpow 2 r-1 := sub_pos.mpr (Real.one_lt_rpow (by norm_num) hr)
-  change Real.rpow (X+w) r+(Real.rpow 2 r-1)*Real.rpow |X-w| r=Real.rpow 2 r*Real.rpow X r ↔ Y=0 ∨ w=X
+  have hc : 0 < rpowR 2 r-1 := sub_pos.mpr (Real.one_lt_rpow (by norm_num) hr)
+  change rpowR (X+w) r+(rpowR 2 r-1)*rpowR |X-w| r=rpowR 2 r*rpowR X r ↔ Y=0 ∨ w=X
   constructor
   · intro h
     by_cases h0 : Y=0

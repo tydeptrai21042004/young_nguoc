@@ -15,14 +15,14 @@ theorem pair_sum_le_mass {ι : Type*} {B : ι → ℝ} (hB : MemSeq 1 B) (hb : N
   simpa [Finset.sum_pair hij,abs_of_nonneg (hb i),abs_of_nonneg (hb j)] using h
 
 theorem power_scale_candidate (r M t : ℝ) (hr : 0 < r) (hr1 : r < 1)
-    (hM : 0 < M) (ht : 0 ≤ t) (htM : t ≤ M) : t^2/Real.rpow M (2-r) ≤ Real.rpow t r := by
+    (hM : 0 < M) (ht : 0 ≤ t) (htM : t ≤ M) : t^2/rpowR M (2-r) ≤ rpowR t r := by
   have hMp := Real.rpow_pos_of_pos hM (2-r)
   apply (div_le_iff₀ hMp).2
   by_cases hzero : t=0
   · simp [hzero,Real.zero_rpow hr.ne']
   have ht' : 0 < t := lt_of_le_of_ne ht (Ne.symm hzero)
   have hmono := Real.rpow_le_rpow ht htM (by linarith : 0 ≤ 2-r)
-  have heq : Real.rpow t r*Real.rpow t (2-r)=t^2 := by
+  have heq : rpowR t r*rpowR t (2-r)=t^2 := by
     rw [← Real.rpow_add ht',show r+(2-r)=2 by ring,Real.rpow_two]
   rw [← heq]
   exact mul_le_mul_of_nonneg_left hmono (Real.rpow_nonneg ht r)
@@ -51,12 +51,12 @@ theorem massBound_pos {ι : Type*} {A B : ι → ℝ} (hB : MemSeq 1 B) (hBn : B
 theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.Involutive σ)
     (A B : ι → ℝ) (ha : Nonnegative A) (hb : Nonnegative B) (hA : MemSeq 1 A) (hB : MemSeq 1 B)
     (hBn : B ≠ 0) (r : ℝ) (hr : 0 < r) (hr1 : r < 1) (i : ι) :
-    Real.rpow 2 (r-1)*(Real.rpow |B i| r+Real.rpow |B (σ i)| r)/2 +
-      localWeight r σ A B i/Real.rpow (massBound A B) (2-r) ≤
-      (Real.rpow |coupled σ A B i| r+Real.rpow |coupled σ A B (σ i)| r)/2 := by
+    rpowR 2 (r-1)*(rpowR |B i| r+rpowR |B (σ i)| r)/2 +
+      localWeight r σ A B i/rpowR (massBound A B) (2-r) ≤
+      (rpowR |coupled σ A B i| r+rpowR |coupled σ A B (σ i)| r)/2 := by
   classical
   let M := massBound A B
-  let S := Real.rpow M (2-r)
+  let S := rpowR M (2-r)
   have hM := massBound_pos (A := A) hB hBn
   have hS : 0 < S := Real.rpow_pos_of_pos hM (2-r)
   have haC := coeff_a_pos r hr1
@@ -71,7 +71,7 @@ theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.
     have hs' := mul_le_mul_of_nonneg_left hs haC.le
     rw [hi,coupled_fixed A B hi]
     simp only [localWeight,fixedPart,pairX,pairY,pairD,if_pos hi,sub_self,zero_pow (by decide : (2:ℕ)≠0),mul_zero,zero_div,add_zero,abs_of_nonneg (hb i)]
-    change Real.rpow 2 (r-1)*(Real.rpow (B i) r+Real.rpow (B i) r)/2 + aCoeff r*(B i)^2/S ≤ _
+    change rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B i) r)/2 + aCoeff r*(B i)^2/S ≤ _
     unfold aCoeff at hs' ⊢
     rw [mul_div_assoc] at hs' ⊢
     linarith only [hs']
@@ -86,15 +86,15 @@ theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.
     have hYM : |Y| ≤ M := by
       dsimp [Y]
       exact abs_le.mpr ⟨by linarith [hAM (σ i),ha i],by linarith [hAM i,ha (σ i)]⟩
-    have hEM : |X-|Y|| ≤ M := abs_le.mpr ⟨by linarith [abs_nonneg Y],by linarith [abs_nonneg Y]⟩
+    have hEM : abs (X - abs Y) ≤ M := abs_le.mpr ⟨by linarith [abs_nonneg Y],by linarith [abs_nonneg Y]⟩
     have hc := scalar_cancellation_candidate r X Y hr hr1 hX
     unfold scalarLHS scalarRHS at hc
     have hb' := scalar_balance_candidate r (B i) (B (σ i)) hr hr1 (hb i) (hb (σ i))
-    change Real.rpow 2 (r-1)*(Real.rpow (B i) r+Real.rpow (B (σ i)) r)+dCoeff r*(B i-B (σ i))^2/Real.rpow X (2-r) ≤ Real.rpow X r at hb'
-    have he := power_scale_candidate r M |X-|Y|| hr hr1 hM (abs_nonneg _) hEM
+    change rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B (σ i)) r)+dCoeff r*(B i-B (σ i))^2/rpowR X (2-r) ≤ rpowR X r at hb'
+    have he := power_scale_candidate r M (abs (X - abs Y)) hr hr1 hM (abs_nonneg _) hEM
     have hce := mul_le_mul_of_nonneg_left he hcC.le
     rw [sq_abs] at hce
-    have hd : dCoeff r*(B i-B (σ i))^2/S ≤ dCoeff r*(B i-B (σ i))^2/Real.rpow X (2-r) := by
+    have hd : dCoeff r*(B i-B (σ i))^2/S ≤ dCoeff r*(B i-B (σ i))^2/rpowR X (2-r) := by
       by_cases hz : X=0
       · have hz' : B i-B (σ i)=0 := by dsimp [X] at hz; linarith [hb i,hb (σ i)]
         simp [hz']
@@ -103,19 +103,19 @@ theorem local_remainder_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.
       have hmono := Real.rpow_le_rpow hX hXM (by linarith : 0 ≤ 2-r)
       exact div_le_div_of_nonneg_left (by positivity) hxp hmono
     have hpair := coupled_pair hσ A B i
-    have hp (z : ℝ) : Real.rpow |z/2| r = Real.rpow 2 (-r)*Real.rpow |z| r := by
+    have hp (z : ℝ) : rpowR |z/2| r = rpowR 2 (-r)*rpowR |z| r := by
       rw [abs_div,abs_of_pos (by norm_num : (0:ℝ)<2),Real.div_rpow (abs_nonneg _) (by norm_num : (0:ℝ)≤2),Real.rpow_neg (by norm_num : (0:ℝ)≤2)]
       ring
     rw [hpair.1,hpair.2,hp,hp]
     simp only [localWeight,fixedPart,pairX,pairY,pairD,if_neg hi,zero_pow (by decide : (2:ℕ)≠0),mul_zero,zero_add,abs_of_nonneg (hb i),abs_of_nonneg (hb (σ i))]
-    change Real.rpow 2 (r-1)*(Real.rpow (B i) r+Real.rpow (B (σ i)) r)/2 +
+    change rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B (σ i)) r)/2 +
       (cCoeff r*(X-|Y|)^2/2+dCoeff r*(B i-B (σ i))^2/2)/S ≤
-      (Real.rpow 2 (-r)*Real.rpow |X+Y| r+Real.rpow 2 (-r)*Real.rpow |X-Y| r)/2
+      (rpowR 2 (-r)*rpowR |X+Y| r+rpowR 2 (-r)*rpowR |X-Y| r)/2
     rw [mul_div_assoc] at hce
     rw [add_div]
     -- Collect the terms with the common positive scale denominator.
     calc
-      _ = (Real.rpow 2 (r-1)*(Real.rpow (B i) r+Real.rpow (B (σ i)) r)+
+      _ = (rpowR 2 (r-1)*(rpowR (B i) r+rpowR (B (σ i)) r)+
           cCoeff r*(X-|Y|)^2/S+dCoeff r*(B i-B (σ i))^2/S)/2 := by ring
       _ ≤ _ := by nlinarith only [hc,hb',hce,hd]
 
@@ -142,14 +142,14 @@ theorem localWeight_sum {ι : Type*} (σ : ι → ι) (hσ : Function.Involutive
 theorem orbit_remainder_sum_candidate {ι : Type*} (σ : ι → ι) (hσ : Function.Involutive σ)
     (A B : ι → ℝ) (ha : Nonnegative A) (hb : Nonnegative B) (hA : MemSeq 1 A) (hB : MemSeq 1 B)
     (hBn : B ≠ 0) (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
-    ENNReal.ofReal (Real.rpow 2 (r-1))*extendedEnergy r B +
-      ENNReal.ofReal ((aCoeff r*fixedSq σ B+cCoeff r*cancellationSq σ A B+dCoeff r*imbalanceSq σ B)/Real.rpow (massBound A B) (2-r)) ≤
+    ENNReal.ofReal (rpowR 2 (r-1))*extendedEnergy r B +
+      ENNReal.ofReal ((aCoeff r*fixedSq σ B+cCoeff r*cancellationSq σ A B+dCoeff r*imbalanceSq σ B)/rpowR (massBound A B) (2-r)) ≤
       extendedEnergy r (coupled σ A B) := by
-  let S := Real.rpow (massBound A B) (2-r)
-  let c := Real.rpow 2 (r-1)
+  let S := rpowR (massBound A B) (2-r)
+  let c := rpowR 2 (r-1)
   let W := localWeight r σ A B
-  let b : ι → ℝ≥0∞ := fun i => ENNReal.ofReal (Real.rpow |B i| r)
-  let u : ι → ℝ≥0∞ := fun i => ENNReal.ofReal (Real.rpow |coupled σ A B i| r)
+  let b : ι → ℝ≥0∞ := fun i => ENNReal.ofReal (rpowR |B i| r)
+  let u : ι → ℝ≥0∞ := fun i => ENNReal.ofReal (rpowR |coupled σ A B i| r)
   let e : ι ≃ ι := ⟨σ,σ,hσ,hσ⟩
   have hS : 0 < S := Real.rpow_pos_of_pos (massBound_pos (A := A) hB hBn) _
   have hc : 0 ≤ c := Real.rpow_nonneg (by norm_num) _
@@ -157,9 +157,9 @@ theorem orbit_remainder_sum_candidate {ι : Type*} (σ : ι → ι) (hσ : Funct
   have hp : ∀ i, ENNReal.ofReal (c/2)*(b i+b (σ i))+ENNReal.ofReal (W i/S) ≤ ENNReal.ofReal (1/2)*(u i+u (σ i)) := by
     intro i
     have h := ENNReal.ofReal_le_ofReal (local_remainder_candidate σ hσ A B ha hb hA hB hBn r hr hr1 i)
-    change ENNReal.ofReal (c*(Real.rpow |B i| r+Real.rpow |B (σ i)| r)/2+W i/S) ≤ ENNReal.ofReal ((Real.rpow |coupled σ A B i| r+Real.rpow |coupled σ A B (σ i)| r)/2) at h
-    rw [show c*(Real.rpow |B i| r+Real.rpow |B (σ i)| r)/2=(c/2)*(Real.rpow |B i| r+Real.rpow |B (σ i)| r) by ring,
-      show (Real.rpow |coupled σ A B i| r+Real.rpow |coupled σ A B (σ i)| r)/2=(1/2)*(Real.rpow |coupled σ A B i| r+Real.rpow |coupled σ A B (σ i)| r) by ring] at h
+    change ENNReal.ofReal (c*(rpowR |B i| r+rpowR |B (σ i)| r)/2+W i/S) ≤ ENNReal.ofReal ((rpowR |coupled σ A B i| r+rpowR |coupled σ A B (σ i)| r)/2) at h
+    rw [show c*(rpowR |B i| r+rpowR |B (σ i)| r)/2=(c/2)*(rpowR |B i| r+rpowR |B (σ i)| r) by ring,
+      show (rpowR |coupled σ A B i| r+rpowR |coupled σ A B (σ i)| r)/2=(1/2)*(rpowR |coupled σ A B i| r+rpowR |coupled σ A B (σ i)| r) by ring] at h
     rw [ENNReal.ofReal_add (by positivity) (div_nonneg (hW i) hS.le),ENNReal.ofReal_mul (by positivity : 0 ≤ c/2),
       ENNReal.ofReal_add (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _),ENNReal.ofReal_mul (by norm_num : (0:ℝ)≤1/2),
       ENNReal.ofReal_add (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _)] at h

@@ -28,7 +28,7 @@ theorem norm_positive_candidate {ι : Type*} {p : ℝ} {F : ι → ℝ} (hF : Me
     0 < quasiNorm p F := Real.rpow_pos_of_pos (energy_positive hF h0) _
 
 theorem norm_pow_candidate {ι : Type*} {p : ℝ} {F : ι → ℝ} (hp : 0 < p) :
-    Real.rpow (quasiNorm p F) p = energy p F := by
+    rpowR (quasiNorm p F) p = energy p F := by
   unfold quasiNorm
   rw [← Real.rpow_mul (energy_nonnegative p F), show 1 / p * p = 1 by field_simp [hp.ne'], Real.rpow_one]
 
@@ -52,11 +52,11 @@ theorem admissible_weights_candidate {p q r : ℝ} (h : Admissible p q r) :
 -- A, B are the p/q power masses and C is the row's convolution value.
 theorem reverse_young_term_candidate (p q r a b A B C : ℝ)
     (h : Admissible p q r) (ha : 0 ≤ a) (hb : 0 ≤ b) (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
-    Real.rpow a p * Real.rpow b q /
-      (Real.rpow C r * Real.rpow A (1-r/p) * Real.rpow B (1-r/q)) ≤
-    r*(a*b/C)+(1-r/p)*(Real.rpow a p/A)+(1-r/q)*(Real.rpow b q/B) := by
+    rpowR a p * rpowR b q /
+      (rpowR C r * rpowR A (1-r/p) * rpowR B (1-r/q)) ≤
+    r*(a*b/C)+(1-r/p)*(rpowR a p/A)+(1-r/q)*(rpowR b q/B) := by
   obtain ⟨hu,hv,hw⟩ := admissible_weights_candidate h
-  have hR : 0 ≤ r*(a*b/C)+(1-r/p)*(Real.rpow a p/A)+(1-r/q)*(Real.rpow b q/B) := by positivity
+  have hR : 0 ≤ r*(a*b/C)+(1-r/p)*(rpowR a p/A)+(1-r/q)*(rpowR b q/B) := by positivity
   rcases ha.eq_or_lt with ha0 | ha'
   · simpa [← ha0, Real.zero_rpow h.hp.ne'] using hR
   rcases hb.eq_or_lt with hb0 | hb'
@@ -65,21 +65,21 @@ theorem reverse_young_term_candidate (p q r a b A B C : ℝ)
     (div_nonneg (mul_nonneg ha hb) hC.le)
     (div_nonneg (Real.rpow_nonneg ha p) hA.le)
     (div_nonneg (Real.rpow_nonneg hb q) hB.le) hw
-  change Real.rpow (a*b/C) r * Real.rpow (Real.rpow a p/A) (1-r/p) *
-    Real.rpow (Real.rpow b q/B) (1-r/q) ≤ _ at ham
+  change rpowR (a*b/C) r * rpowR (rpowR a p/A) (1-r/p) *
+    rpowR (rpowR b q/B) (1-r/q) ≤ _ at ham
   rw [Real.div_rpow (mul_nonneg ha hb) hC.le r, Real.mul_rpow ha hb,
     Real.div_rpow (Real.rpow_nonneg ha p) hA.le (1-r/p), Real.div_rpow (Real.rpow_nonneg hb q) hB.le (1-r/q),
     ← Real.rpow_mul ha, ← Real.rpow_mul hb] at ham
   have hpa : p*(1-r/p)=p-r := by field_simp [h.hp.ne']; ring
   have hqb : q*(1-r/q)=q-r := by field_simp [h.hq.ne']; ring
   rw [hpa,hqb] at ham
-  have hap : Real.rpow a r * Real.rpow a (p-r)=Real.rpow a p := by
+  have hap : rpowR a r * rpowR a (p-r)=rpowR a p := by
     rw [← Real.rpow_add ha', show r+(p-r)=p by ring]
-  have hbp : Real.rpow b r * Real.rpow b (q-r)=Real.rpow b q := by
+  have hbp : rpowR b r * rpowR b (q-r)=rpowR b q := by
     rw [← Real.rpow_add hb', show r+(q-r)=q by ring]
   calc
-    _ = (Real.rpow a r * Real.rpow b r / Real.rpow C r) *
-      (Real.rpow a (p-r)/Real.rpow A (1-r/p)) * (Real.rpow b (q-r)/Real.rpow B (1-r/q)) := by
+    _ = (rpowR a r * rpowR b r / rpowR C r) *
+      (rpowR a (p-r)/rpowR A (1-r/p)) * (rpowR b (q-r)/rpowR B (1-r/q)) := by
         rw [← hap, ← hbp]; ring
     _ ≤ _ := ham
 
@@ -87,10 +87,10 @@ theorem reverse_young_term_candidate (p q r a b A B C : ℝ)
 theorem reverse_young_row_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
     (h : Admissible p q r) (F H : G → ℝ) (hF : MemSeq p F) (hH : MemSeq q H)
     (hFn : Nonnegative F) (hHn : Nonnegative H) (hF0 : F ≠ 0) (hH0 : H ≠ 0) (n : G) :
-    conv (fun m => Real.rpow (F m) p) (fun m => Real.rpow (H m) q) n ≤
-      Real.rpow (conv F H n) r * Real.rpow (energy p F) (1-r/p) * Real.rpow (energy q H) (1-r/q) := by
-  let a : G → ℝ := fun m => Real.rpow (F m) p
-  let b : G → ℝ := fun m => Real.rpow (H m) q
+    conv (fun m => rpowR (F m) p) (fun m => rpowR (H m) q) n ≤
+      rpowR (conv F H n) r * rpowR (energy p F) (1-r/p) * rpowR (energy q H) (1-r/q) := by
+  let a : G → ℝ := fun m => rpowR (F m) p
+  let b : G → ℝ := fun m => rpowR (H m) q
   let A := energy p F
   let B := energy q H
   let C := conv F H n
@@ -107,7 +107,7 @@ theorem reverse_young_row_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
   have hs := conv_summand_summable hFn hHn hFm hHm n
   have hs' := conv_summand_summable han hbn ha1 hb1 n
   have hCn : 0 ≤ C := conv_nonnegative hFn hHn n
-  change conv a b n ≤ Real.rpow C r * Real.rpow A (1-r/p) * Real.rpow B (1-r/q)
+  change conv a b n ≤ rpowR C r * rpowR A (1-r/p) * rpowR B (1-r/q)
   by_cases hz : C = 0
   · have hpoint (m : G) : F m * H (n-m) = 0 := by
       have hh := hs.le_tsum m (fun j _ => mul_nonneg (hFn j) (hHn (n-j)))
@@ -121,7 +121,7 @@ theorem reverse_young_row_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
     simp_rw [hzero]
     simp [hz, Real.zero_rpow h.hr.ne']
   have hC : 0 < C := lt_of_le_of_ne hCn (Ne.symm hz)
-  let D := Real.rpow C r * Real.rpow A (1-r/p) * Real.rpow B (1-r/q)
+  let D := rpowR C r * rpowR A (1-r/p) * rpowR B (1-r/q)
   have hD : 0 < D := by dsimp [D]; positivity
   let u : G → ℝ := fun m => F m*H (n-m)/C
   let v : G → ℝ := fun m => a m/A
@@ -154,11 +154,11 @@ theorem reverse_young_group_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
     (h : Admissible p q r) (F H : G → ℝ) (hFG : Eligible p q F H) :
     extendedNorm p F * extendedNorm q H ≤ extendedNorm r (conv F H) := by
   rcases hFG with ⟨hF,hH,hFn,hHn,hF0,hH0⟩
-  let a : G → ℝ := fun m => Real.rpow (F m) p
-  let b : G → ℝ := fun m => Real.rpow (H m) q
+  let a : G → ℝ := fun m => rpowR (F m) p
+  let b : G → ℝ := fun m => rpowR (H m) q
   let A := energy p F
   let B := energy q H
-  let K := Real.rpow A (1-r/p)*Real.rpow B (1-r/q)
+  let K := rpowR A (1-r/p)*rpowR B (1-r/q)
   have hA := energy_positive hF hF0
   have hB := energy_positive hH hH0
   have hK : 0 < K := mul_pos (Real.rpow_pos_of_pos hA _) (Real.rpow_pos_of_pos hB _)
@@ -175,25 +175,25 @@ theorem reverse_young_group_candidate {G : Type*} [AddCommGroup G] (p q r : ℝ)
     rw [← hma,← hmb,← hmass,mass_eq_tsum_abs,ENNReal.ofReal_tsum_of_nonneg (fun _=>abs_nonneg _) (abs_summable_of_memOne hm)]
     simp only [abs_of_nonneg (conv_nonnegative han hbn _)]
   have hpoint (n : G) : ENNReal.ofReal (conv a b n) ≤
-      ENNReal.ofReal K * ENNReal.ofReal (Real.rpow |conv F H n| r) := by
+      ENNReal.ofReal K * ENNReal.ofReal (rpowR |conv F H n| r) := by
     rw [← ENNReal.ofReal_mul hK.le,abs_of_nonneg (conv_nonnegative hFn hHn n)]
     apply ENNReal.ofReal_le_ofReal
     have hh := reverse_young_row_candidate p q r h F H hF hH hFn hHn hF0 hH0 n
-    change conv a b n ≤ Real.rpow (conv F H n) r * Real.rpow A (1-r/p)*Real.rpow B (1-r/q) at hh
+    change conv a b n ≤ rpowR (conv F H n) r * rpowR A (1-r/p)*rpowR B (1-r/q) at hh
     simpa [K,mul_assoc,mul_left_comm,mul_comm] using hh
   have htotal := ENNReal.tsum_le_tsum hpoint
   rw [hmass',ENNReal.tsum_mul_left] at htotal
   change ENNReal.ofReal (A*B) ≤ ENNReal.ofReal K * extendedEnergy r (conv F H) at htotal
-  have hid : K*(Real.rpow A (r/p)*Real.rpow B (r/q))=A*B := by
-    have h1 : Real.rpow A (1-r/p)*Real.rpow A (r/p)=A := by
+  have hid : K*(rpowR A (r/p)*rpowR B (r/q))=A*B := by
+    have h1 : rpowR A (1-r/p)*rpowR A (r/p)=A := by
       rw [← Real.rpow_add hA,show 1-r/p+r/p=1 by ring,Real.rpow_one]
-    have h2 : Real.rpow B (1-r/q)*Real.rpow B (r/q)=B := by
+    have h2 : rpowR B (1-r/q)*rpowR B (r/q)=B := by
       rw [← Real.rpow_add hB,show 1-r/q+r/q=1 by ring,Real.rpow_one]
     dsimp [K]; calc
-      _ = (Real.rpow A (1-r/p)*Real.rpow A (r/p))*(Real.rpow B (1-r/q)*Real.rpow B (r/q)) := by ring
+      _ = (rpowR A (1-r/p)*rpowR A (r/p))*(rpowR B (1-r/q)*rpowR B (r/q)) := by ring
       _ = _ := by rw [h1,h2]
   rw [← hid,ENNReal.ofReal_mul hK.le] at htotal
-  have hE : ENNReal.ofReal (Real.rpow A (r/p)*Real.rpow B (r/q)) ≤ extendedEnergy r (conv F H) :=
+  have hE : ENNReal.ofReal (rpowR A (r/p)*rpowR B (r/q)) ≤ extendedEnergy r (conv F H) :=
     (ENNReal.mul_le_mul_left (by positivity : ENNReal.ofReal K ≠ 0) ENNReal.ofReal_ne_top).1 htotal
   apply (ENNReal.rpow_le_rpow_iff h.hr).1
   rw [ENNReal.mul_rpow_of_nonneg _ _ h.hr.le]

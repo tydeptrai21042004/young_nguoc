@@ -18,7 +18,7 @@ theorem mem_rev_candidate {G : Type*} [AddCommGroup G] (p : ℝ) (f : G → ℝ)
 theorem mem_scale_candidate {G : Type*} (p c : ℝ) (f : G → ℝ) (hc : 0≤c) (hf : MemSeq p f) :
     MemSeq p (fun n => c*f n) := by
   refine ⟨hf.1,?_⟩
-  convert hf.2.mul_left (Real.rpow c p) using 1
+  convert hf.2.mul_left (rpowR c p) using 1
   funext n
   rw [abs_mul,abs_of_nonneg hc,Real.mul_rpow hc (abs_nonneg _)]
 
@@ -69,15 +69,15 @@ theorem hartley_scale_candidate (a b : ℝ) (f g : ℤ → ℝ) :
 theorem scale_norm_candidate (h p : ℝ) (hh : 0<h) (hp : 0<p) (f : ℤ → ℝ) :
     weightedNorm h p f=extendedNorm p (scale h p f) := by
   rw [weighted_norm_factor_candidate h p hh hp]
-  exact (extended_norm_scale_candidate p (Real.rpow h (1/p)) hp (by positivity) f).symm
+  exact (extended_norm_scale_candidate p (rpowR h (1/p)) hp (by positivity) f).symm
 
 theorem scale_hartley_candidate (h p q r : ℝ) (hh : 0<h) (he : Interior p q r) (f g : ℤ → ℝ) :
     scale h r (hartleyH h f g)=hartley (scale h p f) (scale h q g) := by
-  have hc : Real.rpow h (1/r)*h=Real.rpow h (1/p)*Real.rpow h (1/q) := by
+  have hc : rpowR h (1/r)*h=rpowR h (1/p)*rpowR h (1/q) := by
     calc
-      _ = Real.rpow h (1/r)*Real.rpow h 1 := by rw [Real.rpow_one]
-      _ = Real.rpow h (1/r+1) := (Real.rpow_add hh _ _).symm
-      _ = Real.rpow h (1/p+1/q) := by rw [he.relation]; congr 1; ring
+      _ = rpowR h (1/r)*rpowR h 1 := by rw [Real.rpow_one]
+      _ = rpowR h (1/r+1) := (Real.rpow_add hh _ _).symm
+      _ = rpowR h (1/p+1/q) := by rw [he.relation]; congr 1; ring
       _ = _ := Real.rpow_add hh _ _
   unfold scale
   rw [hartley_scale_candidate]

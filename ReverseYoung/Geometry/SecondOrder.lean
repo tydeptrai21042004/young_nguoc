@@ -6,9 +6,9 @@ namespace ReverseYoung
 open Statement
 
 noncomputable def balanceN (r t : ℝ) : ℝ :=
-  1 - (Real.rpow (1+t) r + Real.rpow (1-t) r)/2
+  1 - (rpowR (1+t) r + rpowR (1-t) r)/2
 noncomputable def balanceD (r t : ℝ) : ℝ :=
-  (r/2)*(Real.rpow (1-t) (r-1)-Real.rpow (1+t) (r-1))
+  (r/2)*(rpowR (1-t) (r-1)-rpowR (1+t) (r-1))
 
 theorem balance_derivative_v5 (r t : ℝ) (ht : -1 < t) (ht' : t < 1) :
     HasDerivAt (balanceN r) (balanceD r t) t := by
@@ -64,12 +64,12 @@ theorem balance_second_order_candidate : balanceSecondOrder := by
   filter_upwards [hI] with x hx
   have hp : 0 ≤ 1+x := by linarith [hx.1]
   have hm : 0 ≤ 1-x := by linarith [hx.2]
-  have hc : Real.rpow 2 (r-1) / Real.rpow 2 r = (1:ℝ)/2 := by
+  have hc : rpowR 2 (r-1) / rpowR 2 r = (1:ℝ)/2 := by
     rw [← Real.rpow_sub (by norm_num : (0:ℝ)<2),show r-1-r = -1 by ring,Real.rpow_neg_one]
   unfold balanceQuot balanceN
   rw [Real.div_rpow hp (by norm_num : (0:ℝ)≤2),Real.div_rpow hm (by norm_num : (0:ℝ)≤2)]
-  have hE : Real.rpow 2 (r-1) * (Real.rpow (1+x) r / Real.rpow 2 r + Real.rpow (1-x) r / Real.rpow 2 r) =
-      (Real.rpow 2 (r-1)/Real.rpow 2 r)*(Real.rpow (1+x) r+Real.rpow (1-x) r) := by ring
+  have hE : rpowR 2 (r-1) * (rpowR (1+x) r / rpowR 2 r + rpowR (1-x) r / rpowR 2 r) =
+      (rpowR 2 (r-1)/rpowR 2 r)*(rpowR (1+x) r+rpowR (1-x) r) := by ring
   rw [hE,hc]
   ring
 end ReverseYoung

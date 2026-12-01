@@ -37,7 +37,7 @@ theorem square_summable_of_memOne {ι : Type*} {f : ι → ℝ} (h : MemSeq 1 f)
   intro i
   have hh := mul_le_mul_of_nonneg_right (abs_le_mass h i) (abs_nonneg (f i))
   calc
-    (f i)^2 = |f i|*|f i| := by rw [← pow_two, sq_abs]
+    (f i)^2 = |f i| * |f i| := by rw [← pow_two, sq_abs]
     _ ≤ _ := hh
 
 theorem sqSummable_add {ι : Type*} {f g : ι → ℝ} (hf : SqSummable f) (hg : SqSummable g) :
@@ -80,7 +80,7 @@ theorem sqNorm_triangle {ι : Type*} {f g : ι → ℝ} (hf : SqSummable f) (hg 
   have hb : 0 < b := lt_of_le_of_ne (sqNorm_nonneg g) (Ne.symm h1)
   have hp : ∀ i, (f i+g i)^2 ≤ (1+b/a)*(f i)^2+(1+a/b)*(g i)^2 := by
     intro i
-    apply (mul_le_mul_right₀ (mul_pos ha hb)).1
+    apply (mul_le_mul_iff_left₀ (mul_pos ha hb)).1
     calc
       _ ≤ (f i+g i)^2*(a*b)+(b*f i-a*g i)^2 := by linarith only [sq_nonneg (b*f i-a*g i)]
       _ = _ := by field_simp [ha.ne',hb.ne'] <;> ring

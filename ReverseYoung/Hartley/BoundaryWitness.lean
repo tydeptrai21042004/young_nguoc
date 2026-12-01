@@ -34,8 +34,8 @@ theorem boundary_chain_candidate (a t : ℝ) (ha : 0<a) (ha1 : a≤1) (ht : 0<t)
 
 theorem boundary_input_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤1) (ht : 0<t) (ht1 : t<1) :
     let G := oddSequence (boundaryX a t) (boundaryY a t)
-    MemSeq p G ∧ energy p G=Real.rpow (1-a) p+Real.rpow (1+a) p+
-      Real.rpow a p*(Real.rpow (1-t) p+Real.rpow (1+t) p)/(1-Real.rpow t p) := by
+    MemSeq p G ∧ energy p G=rpowR (1-a) p+rpowR (1+a) p+
+      rpowR a p*(rpowR (1-t) p+rpowR (1+t) p)/(1-rpowR t p) := by
   dsimp only
   let x := boundaryX a t
   let y := boundaryY a t
@@ -46,8 +46,8 @@ theorem boundary_input_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤
   have hyt (j : ℕ) : y (j+1)=a*(1+t)*t^j := by simp [y,boundaryY,boundaryS,pow_succ] <;> ring
   have hxs := geometric_power_sum_candidate p t (a*(1-t)) hp ht ht1 (by positivity)
   have hys := geometric_power_sum_candidate p t (a*(1+t)) hp ht ht1 (by positivity)
-  have hxsum := prepend_summable_candidate (fun j => Real.rpow (x j) p) (by simpa only [hxt] using hxs.1)
-  have hysum := prepend_summable_candidate (fun j => Real.rpow (y j) p) (by simpa only [hyt] using hys.1)
+  have hxsum := prepend_summable_candidate (fun j => rpowR (x j) p) (by simpa only [hxt] using hxs.1)
+  have hysum := prepend_summable_candidate (fun j => rpowR (y j) p) (by simpa only [hyt] using hys.1)
   have hm := odd_sequence_mem_candidate p hp x y hx hy hxsum.1 hysum.1
   have he := odd_energy_decomposition p (oddSequence x y) x y (odd_sequence_data_candidate x y) hm hx hy
   refine ⟨hm,?_⟩
@@ -59,8 +59,8 @@ theorem boundary_input_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤
 theorem boundary_output_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤1) (ht : 0<t) (ht1 : t<1) :
     let G := oddSequence (boundaryX a t) (boundaryY a t)
     let U := hartley (delta (-1:ℤ)) G
-    MemSeq p U ∧ energy p U=Real.rpow (1+a) p+Real.rpow (1+a*t) p+
-      Real.rpow a p*Real.rpow (1+t^2) p/(1-Real.rpow t p) := by
+    MemSeq p U ∧ energy p U=rpowR (1+a) p+rpowR (1+a*t) p+
+      rpowR a p*rpowR (1+t^2) p/(1-rpowR t p) := by
   dsimp only
   let x := boundaryX a t
   let y := boundaryY a t
@@ -74,7 +74,7 @@ theorem boundary_output_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a�
   have hvt (j : ℕ) : v (j+1)=a*(1+t^2)*t^j := by
     simp only [v,boundaryS]; rw [pow_add]; ring
   have hs := geometric_power_sum_candidate p t (a*(1+t^2)) hp ht ht1 (by positivity)
-  have hsum := prepend_summable_candidate (fun j => Real.rpow (v j) p) (by simpa only [hvt] using hs.1)
+  have hsum := prepend_summable_candidate (fun j => rpowR (v j) p) (by simpa only [hvt] using hs.1)
   have hzero : U 0=1+a := by simpa [boundaryS] using ho.1
   have he := even_energy_decomposition p hp U (1+a) v (by positivity) hv hzero ho.2.2.1 ho.2.1 ho.2.2.2 hsum.1
   refine ⟨he.1,?_⟩

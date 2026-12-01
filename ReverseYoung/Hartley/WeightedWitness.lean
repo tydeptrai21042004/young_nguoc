@@ -6,7 +6,7 @@ open Statement
 
 -- Scaling of the energy is valid even for a divergent r-series.
 theorem extended_energy_scale_candidate {ι : Type*} (p c : ℝ) (hp : 0 < p) (hc : 0 ≤ c) (F : ι → ℝ) :
-    extendedEnergy p (fun n => c*F n)=ENNReal.ofReal (Real.rpow c p)*extendedEnergy p F := by
+    extendedEnergy p (fun n => c*F n)=ENNReal.ofReal (rpowR c p)*extendedEnergy p F := by
   unfold extendedEnergy
   simp_rw [abs_mul,abs_of_nonneg hc,Real.mul_rpow hc (abs_nonneg _),ENNReal.ofReal_mul (Real.rpow_nonneg hc p)]
   rw [ENNReal.tsum_mul_left]
@@ -19,7 +19,7 @@ theorem extended_norm_scale_candidate {ι : Type*} (p c : ℝ) (hp : 0 < p) (hc 
     ← Real.rpow_mul hc,show p*(1/p)=1 by field_simp [hp.ne'],Real.rpow_one]
 
 theorem weighted_norm_factor_candidate (h p : ℝ) (hh : 0 < h) (hp : 0 < p) (F : ℤ → ℝ) :
-    weightedNorm h p F=ENNReal.ofReal (Real.rpow h (1/p))*extendedNorm p F := by
+    weightedNorm h p F=ENNReal.ofReal (rpowR h (1/p))*extendedNorm p F := by
   unfold weightedNorm extendedNorm
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),ENNReal.ofReal_rpow_of_nonneg hh.le (by positivity)]
 
@@ -29,25 +29,25 @@ theorem weighted_mem_candidate (h p : ℝ) (hh : 0 < h) (F : ℤ → ℝ) (hF : 
 theorem weighted_quotient_candidate (h p q r : ℝ) (hh : 0 < h) (he : Interior p q r)
     (F G : ℤ → ℝ) (hFG : Eligible p q F G) :
     weightedNorm h r (hartleyH h F G)/(weightedNorm h p F*weightedNorm h q G)=quotient hartley p q r F G := by
-  have hs : Real.rpow h (1/r)*h=Real.rpow h (1/p)*Real.rpow h (1/q) := by
+  have hs : rpowR h (1/r)*h=rpowR h (1/p)*rpowR h (1/q) := by
     calc
-      _ = Real.rpow h (1/r)*Real.rpow h 1 := by rw [Real.rpow_one]
-      _ = Real.rpow h (1/r+1) := by rw [Real.rpow_add hh]
-      _ = Real.rpow h (1/p+1/q) := by rw [he.relation]; congr 1; ring
+      _ = rpowR h (1/r)*rpowR h 1 := by rw [Real.rpow_one]
+      _ = rpowR h (1/r+1) := by rw [Real.rpow_add hh]
+      _ = rpowR h (1/p+1/q) := by rw [he.relation]; congr 1; ring
       _ = _ := Real.rpow_add hh _ _
   have hp := Real.rpow_pos_of_pos hh (1/p)
   have hq := Real.rpow_pos_of_pos hh (1/q)
-  let K := ENNReal.ofReal (Real.rpow h (1/p)*Real.rpow h (1/q))
+  let K := ENNReal.ofReal (rpowR h (1/p)*rpowR h (1/q))
   have hk0 : K ≠ 0 := (ENNReal.ofReal_pos.mpr (mul_pos hp hq)).ne'
   have hkt : K ≠ ⊤ := ENNReal.ofReal_ne_top
   rw [weighted_norm_factor_candidate h r hh he.hr,weighted_norm_factor_candidate h p hh he.hp,
     weighted_norm_factor_candidate h q hh he.hq]
   unfold hartleyH
   rw [extended_norm_scale_candidate r h he.hr hh.le]
-  have hleft : ENNReal.ofReal (Real.rpow h (1/r))*(ENNReal.ofReal h*extendedNorm r (hartley F G))=
+  have hleft : ENNReal.ofReal (rpowR h (1/r))*(ENNReal.ofReal h*extendedNorm r (hartley F G))=
       K*extendedNorm r (hartley F G) := by
     rw [← mul_assoc,← ENNReal.ofReal_mul (by positivity),hs]
-  have hright : (ENNReal.ofReal (Real.rpow h (1/p))*extendedNorm p F)*(ENNReal.ofReal (Real.rpow h (1/q))*extendedNorm q G)=
+  have hright : (ENNReal.ofReal (rpowR h (1/p))*extendedNorm p F)*(ENNReal.ofReal (rpowR h (1/q))*extendedNorm q G)=
       K*(extendedNorm p F*extendedNorm q G) := by
     dsimp [K]; rw [ENNReal.ofReal_mul hp.le]; ac_rfl
   rw [hleft,hright]
@@ -71,7 +71,7 @@ theorem finite_quotient_candidate {ι : Type*} (T : (ι → ℝ) → (ι → ℝ
     ← ENNReal.ofReal_mul hp.le,ENNReal.ofReal_div_of_pos (mul_pos hp hq)]
 
 theorem four_input_energy_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) :
-    MemSeq p (fourInput t) ∧ energy p (fourInput t)=2*Real.rpow t p+1+Real.rpow (1+2*t) p := by
+    MemSeq p (fourInput t) ∧ energy p (fourInput t)=2*rpowR t p+1+rpowR (1+2*t) p := by
   classical
   have h := energy_finite_support p hp (fourInput t) ({-3,-1,1,3}:Finset ℤ) (by
     intro n hn
@@ -85,7 +85,7 @@ theorem four_input_energy_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) :
   norm_num [fourInput,delta,Real.one_rpow,abs_of_nonneg ht.le,abs_of_nonneg (show 0≤1+2*t by linarith)] <;> ring
 
 theorem four_output_energy_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) :
-    MemSeq p (fourOutput t) ∧ energy p (fourOutput t)=Real.rpow t p+Real.rpow (1+t) p+Real.rpow (1+2*t) p := by
+    MemSeq p (fourOutput t) ∧ energy p (fourOutput t)=rpowR t p+rpowR (1+t) p+rpowR (1+2*t) p := by
   classical
   have h := energy_finite_support p hp (fourOutput t) ({-4,-2,0}:Finset ℤ) (by
     intro n hn

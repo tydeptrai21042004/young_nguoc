@@ -6,9 +6,9 @@ open Statement
 
 -- Monotonicity of ((1+t)^q-1)/t^q on the positive half-line.
 theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
-    MonotoneOn (fun t : ℝ => (Real.rpow (1+t) q-1)/Real.rpow t q) (Ioi 0) := by
-  let f : ℝ → ℝ := fun t => (Real.rpow (1+t) q-1)/Real.rpow t q
-  let d : ℝ → ℝ := fun t => q*Real.rpow t (q-1)*(1-Real.rpow (1+t) (q-1))/(Real.rpow t q)^2
+    MonotoneOn (fun t : ℝ => (rpowR (1+t) q-1)/rpowR t q) (Ioi 0) := by
+  let f : ℝ → ℝ := fun t => (rpowR (1+t) q-1)/rpowR t q
+  let d : ℝ → ℝ := fun t => q*rpowR t (q-1)*(1-rpowR (1+t) (q-1))/(rpowR t q)^2
   apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi 0) (f' := d)
   · exact (((continuousOn_const.add continuousOn_id).rpow_const (fun _ _ => Or.inr hq.le)).sub continuousOn_const).div
       (continuousOn_id.rpow_const (fun _ _ => Or.inr hq.le)) (fun t ht => (Real.rpow_pos_of_pos ht q).ne')
@@ -18,9 +18,9 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
     have h1 := (((hasDerivAt_const t (1:ℝ)).add (hasDerivAt_id t)).rpow_const (Or.inl ht1.ne' : 1+t ≠ 0 ∨ 1 ≤ q)).sub (hasDerivAt_const t (1:ℝ))
     have h2 := Real.hasDerivAt_rpow_const (x := t) (p := q) (Or.inl ht.ne')
     have h := (h1.div h2 (Real.rpow_pos_of_pos ht q).ne').hasDerivWithinAt
-    have hp1 : Real.rpow (1+t) q = (1+t)*Real.rpow (1+t) (q-1) := by
+    have hp1 : rpowR (1+t) q = (1+t)*rpowR (1+t) (q-1) := by
       rw [show q=1+(q-1) by ring, Real.rpow_add ht1, Real.rpow_one]
-    have hp2 : Real.rpow t q = t*Real.rpow t (q-1) := by
+    have hp2 : rpowR t q = t*rpowR t (q-1) := by
       rw [show q=1+(q-1) by ring, Real.rpow_add ht, Real.rpow_one]
     convert h using 1
     dsimp [d]
@@ -29,14 +29,14 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
     first | ring | rw [hp1,hp2]; ring
   · intro t ht
     rw [interior_Ioi] at ht
-    have hp : Real.rpow (1+t) (q-1) ≤ 1 :=
+    have hp : rpowR (1+t) (q-1) ≤ 1 :=
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith)
     dsimp [d]
     exact div_nonneg (mul_nonneg (mul_nonneg hq.le (Real.rpow_nonneg ht.le _)) (sub_nonneg.mpr hp)) (sq_nonneg _)
 
 theorem local_deficit_ordered_candidate (q a b : ℝ) (hq : 0 < q) (hq1 : q < 1)
     (ha : 0 ≤ a) (hab : a ≤ b) :
-    (2-Real.rpow 2 q)*Real.rpow a q ≤ deficitTerm q a b := by
+    (2-rpowR 2 q)*rpowR a q ≤ deficitTerm q a b := by
   by_cases hz : a=0
   · subst a
     simp [deficitTerm, Real.zero_rpow hq.ne']
@@ -49,20 +49,20 @@ theorem local_deficit_ordered_candidate (q a b : ℝ) (hq : 0 < q) (hq1 : q < 1)
   norm_num [Real.one_rpow] at h
   have hh := (div_le_iff₀ (Real.rpow_pos_of_pos ht q)).1 h
   have hp : b*t = a := by dsimp [t]; field_simp [hb.ne']
-  have h1 : Real.rpow b q * Real.rpow t q = Real.rpow a q := by
+  have h1 : rpowR b q * rpowR t q = rpowR a q := by
     rw [← Real.mul_rpow hb.le ht.le, hp]
-  have h2 : Real.rpow b q * Real.rpow (1+t) q = Real.rpow (a+b) q := by
+  have h2 : rpowR b q * rpowR (1+t) q = rpowR (a+b) q := by
     rw [← Real.mul_rpow hb.le (by linarith), show b*(1+t)=a+b by linarith only [hp]]
   have h3 := mul_le_mul_of_nonneg_left hh (Real.rpow_nonneg hb.le q)
   calc
-    _ = 2*Real.rpow a q - Real.rpow 2 q*Real.rpow a q := by ring
+    _ = 2*rpowR a q - rpowR 2 q*rpowR a q := by ring
     _ ≤ deficitTerm q a b := by
       unfold deficitTerm
       calc
-        _ = Real.rpow a q - (Real.rpow 2 q-1)*Real.rpow a q := by ring
-        _ ≤ Real.rpow a q + Real.rpow b q - Real.rpow (a+b) q := by
-          have hh' : Real.rpow b q * (Real.rpow (1+t) q-1) ≤ Real.rpow b q * ((Real.rpow 2 q-1)*Real.rpow t q) := h3
-          rw [mul_sub, h2, show Real.rpow b q*((Real.rpow 2 q-1)*Real.rpow t q)=(Real.rpow 2 q-1)*(Real.rpow b q*Real.rpow t q) by ring, h1] at hh'
+        _ = rpowR a q - (rpowR 2 q-1)*rpowR a q := by ring
+        _ ≤ rpowR a q + rpowR b q - rpowR (a+b) q := by
+          have hh' : rpowR b q * (rpowR (1+t) q-1) ≤ rpowR b q * ((rpowR 2 q-1)*rpowR t q) := h3
+          rw [mul_sub, h2, show rpowR b q*((rpowR 2 q-1)*rpowR t q)=(rpowR 2 q-1)*(rpowR b q*rpowR t q) by ring, h1] at hh'
           linarith
 
 theorem local_deficit_candidate : localDeficit := by
@@ -75,7 +75,7 @@ theorem local_deficit_candidate : localDeficit := by
 
 -- Exact equality at the local sharpness witness.
 theorem deficit_equal_candidate (q a : ℝ) (ha : 0 ≤ a) :
-    deficitTerm q a a = (2-Real.rpow 2 q)*Real.rpow a q := by
+    deficitTerm q a a = (2-rpowR 2 q)*rpowR a q := by
   unfold deficitTerm
   rw [show a+a=2*a by ring, Real.mul_rpow (by norm_num : (0:ℝ)≤2) ha]
   ring

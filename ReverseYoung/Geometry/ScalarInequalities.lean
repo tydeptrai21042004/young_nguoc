@@ -7,7 +7,7 @@ open Statement
 theorem scalar_sharp_candidate : scalarSharp := by
   intro r c hr hr1 h
   have hw := h 1 0 (by norm_num)
-  have hpow : Real.rpow 2 (1-r) = 2 * Real.rpow 2 (-r) := by
+  have hpow : rpowR 2 (1-r) = 2 * rpowR 2 (-r) := by
     rw [show 1-r = 1 + (-r) by ring, Real.rpow_add (by norm_num : (0:ℝ)<2), Real.rpow_one]
   simp [scalarLHS] at hw
   unfold cCoeff
@@ -15,7 +15,7 @@ theorem scalar_sharp_candidate : scalarSharp := by
 
 theorem coeff_a_pos (r : ℝ) (hr : r < 1) : 0 < aCoeff r := by
   unfold aCoeff
-  have hh : Real.rpow 2 (r-1) < Real.rpow 2 0 := by
+  have hh : rpowR 2 (r-1) < rpowR 2 0 := by
     apply Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1:ℝ)<2)
     linarith
   rw [Real.rpow_zero] at hh
@@ -23,7 +23,7 @@ theorem coeff_a_pos (r : ℝ) (hr : r < 1) : 0 < aCoeff r := by
 
 theorem coeff_c_pos (r : ℝ) (hr : r < 1) : 0 < cCoeff r := by
   unfold cCoeff
-  have hh : Real.rpow 2 0 < Real.rpow 2 (1-r) := by
+  have hh : rpowR 2 0 < rpowR 2 (1-r) := by
     apply Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1:ℝ)<2)
     linarith
   rw [Real.rpow_zero] at hh
@@ -49,7 +49,7 @@ theorem positive_kappa_candidate : positiveKappa := by
 -- Concavity chord on [0,1], the analytic heart of Lemma 2.1(i).
 theorem normalized_chord_candidate (r z : ℝ) (hr : 0 < r) (hr1 : r < 1)
     (hz : 0 ≤ z) (hz1 : z ≤ 1) :
-    Real.rpow 2 r ≤ Real.rpow (2-z) r + (Real.rpow 2 r-1) * Real.rpow z r := by
+    rpowR 2 r ≤ rpowR (2-z) r + (rpowR 2 r-1) * rpowR z r := by
   have hconc := Real.concaveOn_rpow hr.le hr1.le
   have hweight : 0 ≤ 1-z := sub_nonneg.mpr hz1
   have hsum : 1-z+z = 1 := by ring
@@ -57,9 +57,9 @@ theorem normalized_chord_candidate (r z : ℝ) (hr : 0 < r) (hr1 : r < 1)
   have h2 := hconc.2 (show (0:ℝ) ∈ Set.Ici 0 by norm_num) (show (1:ℝ) ∈ Set.Ici 0 by norm_num) hweight hz hsum
   simp only [smul_eq_mul, Real.rpow_one, Real.one_rpow, mul_one, mul_zero, zero_add] at h1 h2
   rw [show (1-z)*2+z = 2-z by ring] at h1
-  have hzpow : z ≤ Real.rpow z r := by
+  have hzpow : z ≤ rpowR z r := by
     simpa [Real.zero_rpow hr.ne', Real.one_rpow] using h2
-  have hcoeff : 0 ≤ Real.rpow 2 r-1 := by
+  have hcoeff : 0 ≤ rpowR 2 r-1 := by
     have hh := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) hr.le
     rw [Real.rpow_zero] at hh
     linarith

@@ -8,11 +8,11 @@ open Statement
 -- the tangent inequality for a convex real power at x=1.
 theorem balance_curvature_candidate (r t : ℝ) (hr : 0 < r) (hr1 : r < 1)
     (ht : -1 < t) (ht1 : t < 1) :
-    2 ≤ Real.rpow (1+t) (r-2) + Real.rpow (1-t) (r-2) := by
-  have hconv : ConvexOn ℝ (Ioi 0) (fun x : ℝ => Real.rpow x (r-2)) := by
+    2 ≤ rpowR (1+t) (r-2) + rpowR (1-t) (r-2) := by
+  have hconv : ConvexOn ℝ (Ioi 0) (fun x : ℝ => rpowR x (r-2)) := by
     apply convexOn_of_hasDerivWithinAt2_nonneg (convex_Ioi 0)
-      (f' := fun x => (r-2)*Real.rpow x (r-3))
-      (f'' := fun x => (r-2)*((r-3)*Real.rpow x (r-4)))
+      (f' := fun x => (r-2)*rpowR x (r-3))
+      (f'' := fun x => (r-2)*((r-3)*rpowR x (r-4)))
     · exact continuousOn_id.rpow_const (fun x hx => Or.inl (ne_of_gt hx))
     · intro x hx
       rw [interior_Ioi] at hx
@@ -37,10 +37,10 @@ theorem balance_curvature_candidate (r t : ℝ) (hr : 0 < r) (hr1 : r < 1)
 -- uses its second derivative and does not differentiate at the endpoints.
 theorem balance_normalized_candidate (r t : ℝ) (hr : 0 < r) (hr1 : r < 1)
     (ht : -1 ≤ t) (ht1 : t ≤ 1) :
-    Real.rpow (1+t) r + Real.rpow (1-t) r + r*(1-r)*t^2 ≤ 2 := by
-  let f : ℝ → ℝ := fun x => Real.rpow (1+x) r + Real.rpow (1-x) r + r*(1-r)*x^2
-  let f' : ℝ → ℝ := fun x => r*Real.rpow (1+x) (r-1) - r*Real.rpow (1-x) (r-1) + 2*r*(1-r)*x
-  let f'' : ℝ → ℝ := fun x => r*(r-1)*(Real.rpow (1+x) (r-2)+Real.rpow (1-x) (r-2)) + 2*r*(1-r)
+    rpowR (1+t) r + rpowR (1-t) r + r*(1-r)*t^2 ≤ 2 := by
+  let f : ℝ → ℝ := fun x => rpowR (1+x) r + rpowR (1-x) r + r*(1-r)*x^2
+  let f' : ℝ → ℝ := fun x => r*rpowR (1+x) (r-1) - r*rpowR (1-x) (r-1) + 2*r*(1-r)*x
+  let f'' : ℝ → ℝ := fun x => r*(r-1)*(rpowR (1+x) (r-2)+rpowR (1-x) (r-2)) + 2*r*(1-r)
   have hconc : ConcaveOn ℝ (Icc (-1) 1) f := by
     apply concaveOn_of_hasDerivWithinAt2_nonpos (convex_Icc (-1:ℝ) 1) (f' := f') (f'' := f'')
     · dsimp [f]
@@ -94,29 +94,29 @@ theorem scalar_balance_candidate : scalarBalance := by
   have h := balance_normalized_candidate r t hr hr1 ht ht1
   have h1 : S*(1+t) = 2*a := by dsimp [S,t]; field_simp [hz] <;> ring
   have h2 : S*(1-t) = 2*b := by dsimp [S,t]; field_simp [hz] <;> ring
-  have hpow1 : Real.rpow S r * Real.rpow (1+t) r = Real.rpow 2 r * Real.rpow a r := by
+  have hpow1 : rpowR S r * rpowR (1+t) r = rpowR 2 r * rpowR a r := by
     rw [← Real.mul_rpow hS.le (by linarith), h1, Real.mul_rpow (by norm_num : (0:ℝ)≤2) ha]
-  have hpow2 : Real.rpow S r * Real.rpow (1-t) r = Real.rpow 2 r * Real.rpow b r := by
+  have hpow2 : rpowR S r * rpowR (1-t) r = rpowR 2 r * rpowR b r := by
     rw [← Real.mul_rpow hS.le (by linarith), h2, Real.mul_rpow (by norm_num : (0:ℝ)≤2) hb]
-  have hpow3 : Real.rpow S r * t^2 = (a-b)^2 / Real.rpow S (2-r) := by
-    have hh : Real.rpow S r * Real.rpow S (2-r) = S^2 := by
+  have hpow3 : rpowR S r * t^2 = (a-b)^2 / rpowR S (2-r) := by
+    have hh : rpowR S r * rpowR S (2-r) = S^2 := by
       rw [← Real.rpow_add hS, show r+(2-r)=2 by ring, Real.rpow_two]
     have hp := Real.rpow_pos_of_pos hS (2-r)
     apply (eq_div_iff hp.ne').2
     dsimp [t]
     rw [div_pow]
     calc
-      _ = (Real.rpow S r * Real.rpow S (2-r)) * (a-b)^2 / S^2 := by ring
+      _ = (rpowR S r * rpowR S (2-r)) * (a-b)^2 / S^2 := by ring
       _ = _ := by rw [hh]; field_simp [hS.ne']
   have hp := mul_le_mul_of_nonneg_left h (Real.rpow_nonneg hS.le r)
-  have hc : Real.rpow 2 r = 2 * Real.rpow 2 (r-1) := by
+  have hc : rpowR 2 r = 2 * rpowR 2 (r-1) := by
     rw [show r=1+(r-1) by ring, Real.rpow_add (by norm_num : (0:ℝ)<2), Real.rpow_one]
-  change Real.rpow 2 (r-1) * (Real.rpow a r+Real.rpow b r) + dCoeff r*(a-b)^2/Real.rpow S (2-r) ≤ Real.rpow S r
+  change rpowR 2 (r-1) * (rpowR a r+rpowR b r) + dCoeff r*(a-b)^2/rpowR S (2-r) ≤ rpowR S r
   unfold dCoeff
   calc
-    _ = (Real.rpow S r * (Real.rpow (1+t) r + Real.rpow (1-t) r + r*(1-r)*t^2))/2 := by
+    _ = (rpowR S r * (rpowR (1+t) r + rpowR (1-t) r + r*(1-r)*t^2))/2 := by
       rw [mul_add, mul_add, hpow1, hpow2, hc]
-      rw [show Real.rpow S r * (r*(1-r)*t^2) = r*(1-r)*(Real.rpow S r*t^2) by ring, hpow3]
+      rw [show rpowR S r * (r*(1-r)*t^2) = r*(1-r)*(rpowR S r*t^2) by ring, hpow3]
       ring
     _ ≤ _ := by linarith only [hp]
 end ReverseYoung

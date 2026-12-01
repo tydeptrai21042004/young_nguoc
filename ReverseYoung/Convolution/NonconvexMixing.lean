@@ -28,24 +28,24 @@ theorem mConst_lt_one_candidate (s rho : ℝ) (hs : 0<s) (hs1 : s<1) (hr : 1<rho
   have h4 : b*2=1-rho⁻¹ := by dsimp [b]; ring
   rw [h3] at h1
   rw [h4] at h2
-  have hsum : Real.rpow 2 s < Real.rpow (1+rho⁻¹) s+Real.rpow (1-rho⁻¹) s := by
-    linarith [show a*Real.rpow 2 s+b*Real.rpow 2 s=Real.rpow 2 s by rw [← add_mul,hab,one_mul]]
-  have h := Real.rpow_lt_rpow (by positivity : 0≤Real.rpow 2 s) hsum (by positivity : 0<1/s)
+  have hsum : rpowR 2 s < rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s := by
+    linarith [show a*rpowR 2 s+b*rpowR 2 s=rpowR 2 s by rw [← add_mul,hab,one_mul]]
+  have h := Real.rpow_lt_rpow (by positivity : 0≤rpowR 2 s) hsum (by positivity : 0<1/s)
   rw [← Real.rpow_mul (by norm_num : (0:ℝ)≤2),show s*(1/s)=1 by field_simp [hs.ne'],Real.rpow_one] at h
   unfold mConst
-  exact (div_lt_one (by linarith : 0<Real.rpow (Real.rpow (1+rho⁻¹) s+Real.rpow (1-rho⁻¹) s) (1/s))).2 h
+  exact (div_lt_one (by linarith : 0<rpowR (rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s) (1/s))).2 h
 
 -- Pair inequality in energy form, including the zero pair.
 theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0<s) (hs1 : s<1) (hr : 1<|1-2*α|)
     (ha : 0≤a) (hb : 0≤b) :
-    Real.rpow (mConst s |1-2*α|) s*(Real.rpow a s+Real.rpow b s) ≤
-      Real.rpow |(1-α)*a+α*b| s+Real.rpow |α*a+(1-α)*b| s := by
+    rpowR (mConst s |1-2*α|) s*(rpowR a s+rpowR b s) ≤
+      rpowR |(1-α)*a+α*b| s+rpowR |α*a+(1-α)*b| s := by
   by_cases hz : a+b=0
   · have hza : a=0 := by linarith
     have hzb : b=0 := by linarith
     simp [hza,hzb,Real.zero_rpow hs.ne']
   have ht : 0<a+b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm hz)
-  have hden : 0<Real.rpow a s+Real.rpow b s := by
+  have hden : 0<rpowR a s+rpowR b s := by
     rcases lt_or_eq_of_le ha with h|h
     · exact add_pos_of_pos_of_nonneg (Real.rpow_pos_of_pos h _) (Real.rpow_nonneg hb _)
     · exact add_pos_of_nonneg_of_pos (Real.rpow_nonneg ha _) (Real.rpow_pos_of_pos (by linarith) _)
@@ -60,11 +60,11 @@ theorem mixing_pair_energy_candidate (s α a b : ℝ) (hs : 0<s) (hs1 : s<1) (hr
 -- twice, including fixed points. No finite-support condition is needed.
 theorem mixing_energy_candidate {G : Type*} [AddCommGroup G] (s α : ℝ) (hs : 0<s) (hs1 : s<1)
     (hr : 1<|1-2*α|) (B : G → ℝ) (hB : Nonnegative B) :
-    ENNReal.ofReal (Real.rpow (mConst s |1-2*α|) s)*extendedEnergy s B ≤
+    ENNReal.ofReal (rpowR (mConst s |1-2*α|) s)*extendedEnergy s B ≤
       extendedEnergy s (fun n => (1-α)*B n+α*B (-n)) := by
-  let c := ENNReal.ofReal (Real.rpow (mConst s |1-2*α|) s)
-  let b : G → ℝ≥0∞ := fun n => ENNReal.ofReal (Real.rpow |B n| s)
-  let u : G → ℝ≥0∞ := fun n => ENNReal.ofReal (Real.rpow |(1-α)*B n+α*B (-n)| s)
+  let c := ENNReal.ofReal (rpowR (mConst s |1-2*α|) s)
+  let b : G → ℝ≥0∞ := fun n => ENNReal.ofReal (rpowR |B n| s)
+  let u : G → ℝ≥0∞ := fun n => ENNReal.ofReal (rpowR |(1-α)*B n+α*B (-n)| s)
   have hp (n : G) : c*(b n+b (-n))≤u n+u (-n) := by
     have hh := ENNReal.ofReal_le_ofReal (mixing_pair_energy_candidate s α (B n) (B (-n)) hs hs1 hr (hB n) (hB (-n)))
     rw [ENNReal.ofReal_mul (Real.rpow_nonneg (mConst_positive_candidate s _ hs hr).le _),
@@ -105,7 +105,7 @@ noncomputable def mixingWitness {G : Type*} (n : G) [Neg G] (rho : ℝ) : G → 
 
 theorem mixing_witness_energy_candidate {G : Type*} [Neg G] (n : G) (hn : n≠-n) (s rho : ℝ)
     (hs : 0<s) (hr : 1<rho) :
-    MemSeq s (mixingWitness n rho) ∧ energy s (mixingWitness n rho)=Real.rpow (1+rho⁻¹) s+Real.rpow (1-rho⁻¹) s := by
+    MemSeq s (mixingWitness n rho) ∧ energy s (mixingWitness n rho)=rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s := by
   classical
   have hc : 0<rho⁻¹ := inv_pos.mpr (by linarith)
   have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by linarith : 0<rho)).2 hr
@@ -199,7 +199,7 @@ theorem mixing_upper_candidate (d : ℕ) (hd : 0<d) (p q r α : ℝ) (h : Admiss
   have hK := delta_mem_candidate k r h.hr
   have hnout : extendedNorm r (fun i : Lattice d => 2*delta k i)=2 := by
     have hh := energy_finite_support r h.hr (fun i : Lattice d => 2*delta k i) {k} (by intro i hi; simp [delta,show i≠k from by simpa using hi])
-    have hE : energy r (fun i : Lattice d => 2*delta k i)=Real.rpow 2 r := by simpa [delta] using hh.2
+    have hE : energy r (fun i : Lattice d => 2*delta k i)=rpowR 2 r := by simpa [delta] using hh.2
     rw [extendedNorm_of_mem_candidate hh.1]
     unfold quasiNorm
     rw [hE,← Real.rpow_mul (by norm_num : (0:ℝ)≤2),show r*(1/r)=1 by field_simp [h.hr.ne'],Real.rpow_one]
@@ -214,11 +214,11 @@ theorem mixing_upper_candidate (d : ℕ) (hd : 0<d) (p q r α : ℝ) (h : Admiss
   unfold quasiNorm at heP heQ
   rw [hWp.2] at heP
   rw [hWq.2] at heQ
-  have hp : 0<Real.rpow (Real.rpow (1+rho⁻¹) p+Real.rpow (1-rho⁻¹) p) (1/p) := by
+  have hp : 0<rpowR (rpowR (1+rho⁻¹) p+rpowR (1-rho⁻¹) p) (1/p) := by
     have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
     have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
     exact Real.rpow_pos_of_pos (add_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos (by linarith) _)) _
-  have hq : 0<Real.rpow (Real.rpow (1+rho⁻¹) q+Real.rpow (1-rho⁻¹) q) (1/q) := by
+  have hq : 0<rpowR (rpowR (1+rho⁻¹) q+rpowR (1-rho⁻¹) q) (1/q) := by
     have hc : 0<rho⁻¹ := inv_pos.mpr (by dsimp [rho]; linarith)
     have hc1 : rho⁻¹<1 := (inv_lt_one₀ (by dsimp [rho]; linarith)).2 hr
     exact Real.rpow_pos_of_pos (add_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos (by linarith) _)) _

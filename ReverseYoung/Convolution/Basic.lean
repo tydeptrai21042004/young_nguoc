@@ -24,7 +24,7 @@ noncomputable def hartleyDirect (h : ℝ) (F G : ℤ → ℝ) : ℤ → ℝ := f
   (h / 2) * ∑' m, F m * (G (n - m) + G (m - n) + G (n + m) - G (-(n + m)))
 
 def MemWeighted (h s : ℝ) (f : ℤ → ℝ) : Prop :=
-  0 < h ∧ 0 < s ∧ Summable (fun n => h * Real.rpow |f n| s)
+  0 < h ∧ 0 < s ∧ Summable (fun n => h * rpowR |f n| s)
 noncomputable def weightedNorm (h s : ℝ) (f : ℤ → ℝ) : ℝ≥0∞ :=
   (ENNReal.ofReal h * extendedEnergy s f) ^ (1 / s)
 noncomputable def delta {ι : Type*} (k : ι) : ι → ℝ := by
@@ -45,10 +45,10 @@ noncomputable def weightedOptimal (h p q r : ℝ) : ℝ≥0∞ :=
     Nonnegative F ∧ Nonnegative G ∧ F ≠ 0 ∧ G ≠ 0 ∧
     v = weightedNorm h r (hartleyH h F G) / (weightedNorm h p F * weightedNorm h q G)}
 noncomputable def mConst (s rho : ℝ) : ℝ :=
-  2 / Real.rpow (Real.rpow (1 + rho⁻¹) s + Real.rpow (1 - rho⁻¹) s) (1 / s)
+  2 / rpowR (rpowR (1 + rho⁻¹) s + rpowR (1 - rho⁻¹) s) (1 / s)
 
-noncomputable def pairPhi (s v : ℝ) : ℝ := Real.rpow |1 + v| s + Real.rpow |1 - v| s
+noncomputable def pairPhi (s v : ℝ) : ℝ := rpowR |1 + v| s + rpowR |1 - v| s
 noncomputable def pairRatio (s α a b : ℝ) : ℝ :=
-  Real.rpow (Real.rpow |(1-α)*a+α*b| s + Real.rpow |α*a+(1-α)*b| s) (1/s) /
-    Real.rpow (Real.rpow a s + Real.rpow b s) (1/s)
+  rpowR (rpowR |(1-α)*a+α*b| s + rpowR |α*a+(1-α)*b| s) (1/s) /
+    rpowR (rpowR a s + rpowR b s) (1/s)
 end ReverseYoung

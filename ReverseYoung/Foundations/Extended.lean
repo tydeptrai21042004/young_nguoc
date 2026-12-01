@@ -9,8 +9,8 @@ noncomputable def extendedNorm {ι : Type*} (r : ℝ) (f : ι → ℝ) : ℝ≥0
 
 def Nonnegative {ι : Type*} (f : ι → ℝ) : Prop := ∀ i, 0 ≤ f i
 
-noncomputable def aCoeff (r : ℝ) : ℝ := 1 - Real.rpow 2 (r - 1)
-noncomputable def cCoeff (r : ℝ) : ℝ := Real.rpow 2 (1 - r) - 1
+noncomputable def aCoeff (r : ℝ) : ℝ := 1 - rpowR 2 (r - 1)
+noncomputable def cCoeff (r : ℝ) : ℝ := rpowR 2 (1 - r) - 1
 noncomputable def dCoeff (r : ℝ) : ℝ := r * (1 - r) / 2
 noncomputable def kappa (r lam : ℝ) : ℝ :=
   (Real.sqrt 2 - lam)^2 / (max (2 / aCoeff r) (1 / dCoeff r) + 1 / cCoeff r)

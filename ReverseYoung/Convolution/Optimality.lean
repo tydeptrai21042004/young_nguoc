@@ -67,9 +67,9 @@ theorem convex_mix_energy_candidate {G : Type*} [AddCommGroup G] (r α : ℝ) (h
     (hα : 0 ≤ α) (hα1 : α ≤ 1) (B : G → ℝ) (hB : Nonnegative B) :
     extendedEnergy r B ≤ extendedEnergy r (fun n => (1-α)*B n+α*B (-n)) := by
   have hc := Real.concaveOn_rpow hr.le hr1
-  have hpoint (n : G) : ENNReal.ofReal (1-α)*ENNReal.ofReal (Real.rpow |B n| r) +
-      ENNReal.ofReal α*ENNReal.ofReal (Real.rpow |B (-n)| r) ≤
-      ENNReal.ofReal (Real.rpow |(1-α)*B n+α*B (-n)| r) := by
+  have hpoint (n : G) : ENNReal.ofReal (1-α)*ENNReal.ofReal (rpowR |B n| r) +
+      ENNReal.ofReal α*ENNReal.ofReal (rpowR |B (-n)| r) ≤
+      ENNReal.ofReal (rpowR |(1-α)*B n+α*B (-n)| r) := by
     have hh := hc.2 (show B n ∈ Set.Ici 0 from hB n) (show B (-n) ∈ Set.Ici 0 from hB (-n))
       (sub_nonneg.mpr hα1) hα (by ring : 1-α+α=1)
     simp only [smul_eq_mul] at hh
@@ -79,8 +79,8 @@ theorem convex_mix_energy_candidate {G : Type*} [AddCommGroup G] (r α : ℝ) (h
   have hs := ENNReal.tsum_le_tsum hpoint
   rw [ENNReal.tsum_add,ENNReal.tsum_mul_left,ENNReal.tsum_mul_left] at hs
   let e : G ≃ G := ⟨Neg.neg,Neg.neg,neg_neg,neg_neg⟩
-  rw [show (∑' n:G, ENNReal.ofReal (Real.rpow |B (-n)| r))=extendedEnergy r B from e.tsum_eq (fun n => ENNReal.ofReal (Real.rpow |B n| r)),
-    show (∑' n:G, ENNReal.ofReal (Real.rpow |B n| r))=extendedEnergy r B from rfl,
+  rw [show (∑' n:G, ENNReal.ofReal (rpowR |B (-n)| r))=extendedEnergy r B from e.tsum_eq (fun n => ENNReal.ofReal (rpowR |B n| r)),
+    show (∑' n:G, ENNReal.ofReal (rpowR |B n| r))=extendedEnergy r B from rfl,
     ← add_mul,← ENNReal.ofReal_add (sub_nonneg.mpr hα1) hα,show 1-α+α=1 by ring,ENNReal.ofReal_one,one_mul] at hs
   exact hs
 
@@ -121,10 +121,10 @@ theorem reflection_example_candidate : reflectionExample := by
   refine ⟨reflection_example_output_candidate,?_⟩
   unfold mConst
   norm_num only [show (1:ℝ)+2⁻¹=3/2 by norm_num,show (1:ℝ)-2⁻¹=1/2 by norm_num,show (1:ℝ)/(3/5)=5/3 by norm_num]
-  have hf : Real.rpow (1/2:ℝ) (3/5)=Real.rpow (3/2:ℝ) (3/5)*Real.rpow 3 (-3/5) := by
+  have hf : rpowR (1/2:ℝ) (3/5)=rpowR (3/2:ℝ) (3/5)*rpowR 3 (-3/5) := by
     rw [show (-3/5:ℝ)= -(3/5) by ring,Real.rpow_neg (by norm_num : (0:ℝ)≤3) (3/5),← div_eq_mul_inv,
       ← Real.div_rpow (by norm_num : (0:ℝ)≤3/2) (by norm_num : (0:ℝ)≤3) (3/5)]
     norm_num
-  rw [hf,show Real.rpow (3/2:ℝ) (3/5)+Real.rpow (3/2:ℝ) (3/5)*Real.rpow 3 (-3/5)=Real.rpow (3/2:ℝ) (3/5)*(1+Real.rpow 3 (-3/5)) by ring,Real.mul_rpow (by positivity) (by positivity),← Real.rpow_mul (by norm_num : (0:ℝ)≤3/2)]
+  rw [hf,show rpowR (3/2:ℝ) (3/5)+rpowR (3/2:ℝ) (3/5)*rpowR 3 (-3/5)=rpowR (3/2:ℝ) (3/5)*(1+rpowR 3 (-3/5)) by ring,Real.mul_rpow (by positivity) (by positivity),← Real.rpow_mul (by norm_num : (0:ℝ)≤3/2)]
   norm_num [Real.rpow_one] <;> ring
 end ReverseYoung

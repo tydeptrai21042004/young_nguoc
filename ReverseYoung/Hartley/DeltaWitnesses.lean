@@ -37,7 +37,21 @@ theorem four_point_candidate : fourPoint := by
   by_cases hp4 : n = 4
   · subst n
     norm_num [fourInput, fourOutput, delta] <;> ring
-  simp (disch := omega) [fourInput, fourOutput, delta]
+  have hn1 : -1 + -n ≠ -3 := by omega
+  have hn2 : -1 + -n ≠ 1 := by omega
+  have hn3 : -1 + -n ≠ 3 := by omega
+  have hn4 : -1 + n ≠ -3 := by omega
+  have hn5 : -1 + n ≠ 1 := by omega
+  have hn6 : -1 + n ≠ 3 := by omega
+  have hn7 : n + 1 ≠ -3 := by omega
+  have hn8 : n + 1 ≠ -1 := by omega
+  have hn9 : n + 1 ≠ 3 := by omega
+  have hn10 : -n + 1 ≠ -3 := by omega
+  have hn11 : -n + 1 ≠ -1 := by omega
+  have hn12 : -n + 1 ≠ 3 := by omega
+  simp (disch := omega) [fourInput, fourOutput, delta] <;>
+    simp [h4, h2, h0, hp2, hp4, hn1, hn2, hn3, hn4, hn5, hn6,
+      hn7, hn8, hn9, hn10, hn11, hn12]
 
 -- The actual local formulas behind Proposition 4.2, for every j≥0.
 theorem chain_delta_local_candidate (G : ℤ → ℝ) (x y : ℕ → ℝ) (h : OddData G x y) (j : ℕ) :

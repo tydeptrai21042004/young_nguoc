@@ -60,7 +60,7 @@ theorem phi_increasing_candidate (s x y : ℝ) (hs : 0 < s) (hx : 1≤x) (hxy : 
   exact add_le_add (Real.rpow_le_rpow (by linarith) (by linarith) hs.le)
     (Real.rpow_le_rpow (by linarith) (by linarith) hs.le)
 
-theorem phi_one_candidate (s : ℝ) (hs : 0<s) : pairPhi s 1 = Real.rpow 2 s := by
+theorem phi_one_candidate (s : ℝ) (hs : 0<s) : pairPhi s 1 = rpowR 2 s := by
   norm_num [pairPhi,Real.zero_rpow hs.ne']
 
 theorem phi_positive_candidate (s v : ℝ) (hv : 0≤v) : 0<pairPhi s v := by
@@ -121,7 +121,7 @@ theorem phi_minimum_candidate (s rho z : ℝ) (hs : 0<s) (hs1 : s<1) (hrho : 1<r
 
 -- Exact reduction of the matrix quotient to the dimensionless pair energy.
 theorem pair_ratio_power_candidate (s α a b : ℝ) (hs : 0<s) (ha : 0≤a) (hb : 0≤b) (ht : 0<a+b) :
-    Real.rpow (pairRatio s α a b) s = pairPhi s (|1-2*α|*(|a-b|/(a+b))) / pairPhi s (|a-b|/(a+b)) := by
+    rpowR (pairRatio s α a b) s = pairPhi s (|1-2*α| * (|a-b|/(a+b))) / pairPhi s (|a-b|/(a+b)) := by
   let t := (a+b)/2
   let v := (a-b)/(a+b)
   have ht' : 0<t := by dsimp [t]; linarith
@@ -129,30 +129,30 @@ theorem pair_ratio_power_candidate (s α a b : ℝ) (hs : 0<s) (ha : 0≤a) (hb 
   have h2 : b=t*(1-v) := by dsimp [t,v]; field_simp [ht.ne'] <;> ring
   have h3 : (1-α)*a+α*b=t*(1+(1-2*α)*v) := by rw [h1,h2]; ring
   have h4 : α*a+(1-α)*b=t*(1-(1-2*α)*v) := by rw [h1,h2]; ring
-  have hden : 0<Real.rpow a s+Real.rpow b s := by
+  have hden : 0<rpowR a s+rpowR b s := by
     rcases lt_or_eq_of_le ha with hh|hh
     · exact add_pos_of_pos_of_nonneg (Real.rpow_pos_of_pos hh _) (Real.rpow_nonneg hb _)
     · exact add_pos_of_nonneg_of_pos (Real.rpow_nonneg ha _) (Real.rpow_pos_of_pos (by linarith) _)
   unfold pairRatio
   rw [Real.div_rpow (by positivity) (by positivity),← Real.rpow_mul (by positivity),← Real.rpow_mul hden.le,
     show 1/s*s=1 by field_simp [hs.ne'],Real.rpow_one,Real.rpow_one,h3,h4]
-  have hA : Real.rpow a s+Real.rpow b s=Real.rpow t s*pairPhi s v := by
+  have hA : rpowR a s+rpowR b s=rpowR t s*pairPhi s v := by
     rw [← abs_of_nonneg ha,← abs_of_nonneg hb,h1,h2]
     simp only [abs_mul,abs_of_pos ht',Real.mul_rpow ht'.le (abs_nonneg _),pairPhi]
     ring
   rw [hA]
   simp only [abs_mul,abs_of_pos ht',Real.mul_rpow ht'.le (abs_nonneg _)]
-  rw [← mul_add,show Real.rpow |1+(1-2*α)*v| s+Real.rpow |1-(1-2*α)*v| s=pairPhi s ((1-2*α)*v) by rfl]
+  rw [← mul_add,show rpowR |1+(1-2*α)*v| s+rpowR |1-(1-2*α)*v| s=pairPhi s ((1-2*α)*v) by rfl]
   rw [mul_div_mul_left _ _ (Real.rpow_pos_of_pos ht' s).ne']
   rw [← phi_abs_candidate s ((1-2*α)*v),← phi_abs_candidate s v,abs_mul]
   simp [v,abs_div,abs_of_pos ht]
 
 theorem mConst_power_candidate (s rho : ℝ) (hs : 0<s) (hr : 1<rho) :
-    Real.rpow (mConst s rho) s=pairPhi s 1/pairPhi s rho⁻¹ := by
+    rpowR (mConst s rho) s=pairPhi s 1/pairPhi s rho⁻¹ := by
   have hρ : 0<rho := by linarith
   have h0 : 0≤rho⁻¹ := (inv_pos.mpr hρ).le
   have h1 : rho⁻¹≤1 := ((inv_lt_one₀ hρ).2 hr).le
-  have hden : 0<Real.rpow (1+rho⁻¹) s+Real.rpow (1-rho⁻¹) s :=
+  have hden : 0<rpowR (1+rho⁻¹) s+rpowR (1-rho⁻¹) s :=
     add_pos_of_pos_of_nonneg (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_nonneg (by linarith) _)
   unfold mConst
   rw [Real.div_rpow (by norm_num) (by positivity),← Real.rpow_mul hden.le,show 1/s*s=1 by field_simp [hs.ne'],Real.rpow_one,phi_one_candidate s hs]
