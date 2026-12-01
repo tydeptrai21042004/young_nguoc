@@ -38,7 +38,8 @@ theorem transfer_candidate : transfer := by
     intro he
     subst B
     have hz : extendedNorm r (0 : Lattice d → ℝ)=0 := by
-      simp [extendedNorm,extendedEnergy,Real.zero_rpow h.hr.ne', ENNReal.zero_rpow_of_pos (one_div_pos.mpr h.hr)]
+      have hr : 0 < r := h.hr
+      simp [extendedNorm, extendedEnergy, Real.zero_rpow hr.ne', hr]
     rw [hz] at hBnorm
     exact (not_le_of_gt (ENNReal.ofReal_pos.mpr hCBP)) hBnorm
   have hmain := abstract_remainder_candidate (Lattice d) Neg.neg (fun x => neg_neg x) A B r lam
@@ -57,7 +58,8 @@ theorem transfer_candidate : transfer := by
   have hfirst := (add_le_add_left (ENNReal.ofReal_le_ofReal hcompare) _).trans hmain
   refine ⟨hfirst,?_⟩
   have hbE := (extended_norm_bound_candidate r (CB*P) h.hr hCBP.le B).1 hBnorm
-  apply (extended_norm_bound_candidate r (rpowR 2 (1-1/r)*CB*P) h.hr (by positivity)).2
+  apply (extended_norm_bound_candidate r (rpowR 2 (1-1/r)*CB*P) h.hr
+    (by positivity) (coupled Neg.neg A B)).2
   rw [show rpowR 2 (1-1/r)*CB*P=rpowR 2 (1-1/r)*(CB*P) by ring,
     lower_constant_power_candidate r (CB*P) h.hr hCBP.le, ENNReal.ofReal_mul (by positivity)]
   exact (mul_le_mul_left' hbE _).trans ((le_add_of_nonneg_right bot_le).trans hfirst)
