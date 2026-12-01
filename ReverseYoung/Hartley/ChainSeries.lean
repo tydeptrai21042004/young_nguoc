@@ -38,7 +38,7 @@ noncomputable def evenOddEquiv : (Unit ⊕ (ℕ ⊕ (ℕ ⊕ ℤ))) ≃ ℤ := b
   constructor
   · intro a b h
     rcases a with a|a <;> rcases b with b|b
-    · congr 1; exact Subsingleton.elim _ _
+    · cases a; cases b; rfl
     · rcases b with b|b
       · dsimp [f] at h; omega
       · rcases b with b|b <;> dsimp [f] at h <;> omega
@@ -93,9 +93,22 @@ theorem odd_energy_decomposition (q : ℝ) (G : ℤ → ℝ) (x y : ℕ → ℝ)
   rw [← he]
   have hsum := Summable.tsum_sum (show Summable (f ∘ Sum.inl) from by rw [h1]; exact hs1) hsr
   have hsum' := Summable.tsum_sum (show Summable ((f ∘ Sum.inr) ∘ Sum.inl) from by rw [h2]; exact hs2) hs3
-  rw [hsum,hsum',h1,h2,h3]
-  simp
+  have hleft : (∑' j : ℕ, (f ∘ Sum.inl) j) = ∑' j : ℕ, rpowR (x j) q :=
+    congrArg (fun g : ℕ → ℝ => ∑' j, g j) h1
+  have hright : (∑' j : ℕ, ((f ∘ Sum.inr) ∘ Sum.inl) j) = ∑' j : ℕ, rpowR (y j) q :=
+    congrArg (fun g : ℕ → ℝ => ∑' j, g j) h2
+  have hzero : (∑' n : ℤ, ((f ∘ Sum.inr) ∘ Sum.inr) n) = 0 := by
+    calc
+      _ = ∑' n : ℤ, (0 : ℤ → ℝ) n := congrArg (fun g : ℤ → ℝ => ∑' n, g n) h3
+      _ = 0 := by simp
+  calc
+    (∑' k, f k) = (∑' j : ℕ, (f ∘ Sum.inl) j) + (∑' k : ℕ ⊕ ℤ, (f ∘ Sum.inr) k) := hsum
+    _ = (∑' j : ℕ, (f ∘ Sum.inl) j) +
+        ((∑' j : ℕ, ((f ∘ Sum.inr) ∘ Sum.inl) j) + (∑' n : ℤ, ((f ∘ Sum.inr) ∘ Sum.inr) n)) :=
+      congrArg (fun z : ℝ => (∑' j : ℕ, (f ∘ Sum.inl) j) + z) hsum'
+    _ = _ := by rw [hleft, hright, hzero, add_zero]
 
+set_option maxHeartbeats 1000000 in
 theorem even_energy_decomposition (q : ℝ) (hq : 0<q) (U : ℤ → ℝ) (a : ℝ) (v : ℕ → ℝ)
     (ha : 0≤a) (hv : Nonnegative v) (h0 : U 0=a)
     (hp : ∀ j : ℕ, U (2*((j:ℤ)+1))=0) (hm : ∀ j : ℕ, U (-2*((j:ℤ)+1))=v j)
@@ -110,23 +123,56 @@ theorem even_energy_decomposition (q : ℝ) (hq : 0<q) (U : ℤ → ℝ) (a : �
     funext j; change rpowR |U (-2*((j:ℤ)+1))| q=rpowR (v j) q; rw [hm j,abs_of_nonneg (hv j)]
   have h4 : (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inr)=(0:ℤ → ℝ) := by
     funext n; change rpowR |U (2*n+1)| q=0; simp [ho n,Real.zero_rpow hq.ne']
-  have hs1 : Summable (f ∘ Sum.inl) := summable_of_finite _
+  have hunit : HasSum (f ∘ Sum.inl)
+      (∑ u ∈ (Finset.univ : Finset Unit), (f ∘ Sum.inl) u) := by
+    apply hasSum_sum_of_ne_finset_zero
+    intro u hu
+    exact (hu (Finset.mem_univ u)).elim
+  have hs1 : Summable (f ∘ Sum.inl) := hunit.summable
   have hs2 : Summable ((f ∘ Sum.inr) ∘ Sum.inl) := by rw [h2]; exact summable_zero
   have hs3 : Summable (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inl) := by rw [h3]; exact hs
   have hs4 : Summable (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inr) := by rw [h4]; exact summable_zero
-  have hsr2 := hs3.sum hs4
-  have hsr := hs2.sum hsr2
-  have hf := hs1.sum hsr
+  have hsr2 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := hs3.sum hs4
+  have hsr : Summable (f ∘ Sum.inr) := hs2.sum hsr2
+  have hf : Summable f := hs1.sum hsr
   have hu : Summable (fun n : ℤ => rpowR |U n| q) := by
     convert hf.comp_injective evenOddEquiv.symm.injective using 1
     funext n; simp [f,Function.comp_def]
   refine ⟨⟨hq,hu⟩,?_⟩
-  rw [← evenOddEquiv.tsum_eq (fun n => rpowR |U n| q)]
-  change (∑' k,f k)=_
-  rw [hs1.tsum_sum hsr,hs2.tsum_sum hsr2,hs3.tsum_sum hs4,h1,h2,h3,h4]
-  simp
+  have he : (∑' k, f k) = energy q U :=
+    evenOddEquiv.tsum_eq (fun n => rpowR |U n| q)
+  rw [← he]
+  have haSum : (∑' u : Unit, (f ∘ Sum.inl) u) = rpowR a q := by
+    calc
+      _ = ∑' _u : Unit, rpowR a q := congrArg (fun g : Unit → ℝ => ∑' u, g u) h1
+      _ = _ := by simp [tsum_fintype]
+  have hpSum : (∑' j : ℕ, ((f ∘ Sum.inr) ∘ Sum.inl) j) = 0 := by
+    calc
+      _ = ∑' j : ℕ, (0 : ℕ → ℝ) j := congrArg (fun g : ℕ → ℝ => ∑' j, g j) h2
+      _ = 0 := by simp
+  have hmSum : (∑' j : ℕ, (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inl) j) = ∑' j, rpowR (v j) q :=
+    congrArg (fun g : ℕ → ℝ => ∑' j, g j) h3
+  have hoSum : (∑' n : ℤ, (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inr) n) = 0 := by
+    calc
+      _ = ∑' n : ℤ, (0 : ℤ → ℝ) n := congrArg (fun g : ℤ → ℝ => ∑' n, g n) h4
+      _ = 0 := by simp
+  have hsum3 : (∑' k : ℕ ⊕ ℤ, ((f ∘ Sum.inr) ∘ Sum.inr) k) = ∑' j, rpowR (v j) q := by
+    calc
+      _ = (∑' j : ℕ, (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inl) j) +
+          (∑' n : ℤ, (((f ∘ Sum.inr) ∘ Sum.inr) ∘ Sum.inr) n) := hs3.tsum_sum hs4
+      _ = _ := by rw [hmSum, hoSum, add_zero]
+  have hsum2 : (∑' k : ℕ ⊕ (ℕ ⊕ ℤ), (f ∘ Sum.inr) k) = ∑' j, rpowR (v j) q := by
+    calc
+      _ = (∑' j : ℕ, ((f ∘ Sum.inr) ∘ Sum.inl) j) +
+          (∑' k : ℕ ⊕ ℤ, ((f ∘ Sum.inr) ∘ Sum.inr) k) := hs2.tsum_sum hsr2
+      _ = _ := by rw [hpSum, hsum3, zero_add]
+  calc
+    (∑' k, f k) = (∑' u : Unit, (f ∘ Sum.inl) u) +
+        (∑' k : ℕ ⊕ (ℕ ⊕ ℤ), (f ∘ Sum.inr) k) := hs1.tsum_sum hsr
+    _ = _ := by rw [haSum, hsum2]
 
 -- Full infinite-series deficit theorem, including the summability of the output.
+set_option maxHeartbeats 1000000 in
 theorem chain_deficit_candidate : chainDeficit := by
   intro q G x y s hq hq1 h hG hGq hs
   dsimp only
@@ -144,7 +190,7 @@ theorem chain_deficit_candidate : chainDeficit := by
   have hlocal (j : ℕ) := local_deficit_candidate q (x j) (y (j+1)) hq hq1 (hx j) (hy (j+1))
   have hVle (j : ℕ) : V j ≤ X j+Y j := by
     have hh := hlocal j
-    have hn : 0≤min (X j) (Y j) := le_min (Real.rpow_nonneg (hx j) _) (Real.rpow_nonneg (hy (j+1)) _)
+    have hn : 0 ≤ min (X j) (Y j) := le_min (Real.rpow_nonneg (hx j) _) (Real.rpow_nonneg (hy (j+1)) _)
     have hp := mul_nonneg hc hn
     dsimp [deficitTerm] at hh
     dsimp [X,Y,V] at hp ⊢

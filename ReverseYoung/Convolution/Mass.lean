@@ -28,7 +28,13 @@ theorem memOne_of_small_exponent {ι : Type*} {p : ℝ} {f : ι → ℝ} (hp : 0
       rw [hz] at hh
       exact abs_eq_zero.mp (le_antisymm hh (abs_nonneg _))
     subst f
-    simp [MemSeq,quasiNorm,energy,Real.zero_rpow hp.ne',Real.zero_rpow (one_div_ne_zero hp.ne')]
+    have hzero : quasiNorm 1 (0 : ι → ℝ) = 0 := by
+      simp [quasiNorm, energy, Real.rpow_one]
+    refine ⟨⟨by norm_num, ?_⟩, ?_⟩
+    · simpa only [Pi.zero_apply, abs_zero, Real.rpow_one] using
+        (summable_zero : Summable (0 : ι → ℝ))
+    · rw [hzero]
+      exact quasiNorm_nonneg p (0 : ι → ℝ)
   have hMp : 0 < M := lt_of_le_of_ne hM (Ne.symm hz)
   have hpoint' (i : ι) : |f i| ≤ rpowR M (1-p)*rpowR |f i| p := by
     by_cases hi : f i=0
@@ -77,7 +83,7 @@ theorem conv_mass_candidate {G : Type*} [AddCommGroup G] {F H : G → ℝ}
   have hconv := conv_nonnegative hF hH
   have hrow (n : G) : ENNReal.ofReal (conv F H n) = ∑' m,F' m*H' (n-m) := by
     unfold conv
-    rw [ENNReal.ofReal_tsum_of_nonneg (fun m => mul_nonneg (hF m) (hH (n-m))) (conv_summand_summable hF hH hFm hHm)]
+    rw [ENNReal.ofReal_tsum_of_nonneg (fun m => mul_nonneg (hF m) (hH (n-m))) (conv_summand_summable hF hH hFm hHm n)]
     congr 1
     funext m
     exact ENNReal.ofReal_mul (hF m)
@@ -86,7 +92,15 @@ theorem conv_mass_candidate {G : Type*} [AddCommGroup G] {F H : G → ℝ}
     rw [ENNReal.tsum_comm]
     have hcol (m : G) : (∑' n,F' m*H' (n-m))=F' m*(∑' n,H' n) := by
       rw [ENNReal.tsum_mul_left]
-      let e : G ≃ G := ⟨fun n=>n-m,fun n=>n+m,by intro n; abel,by intro n; abel⟩
+      let e : G ≃ G :=
+        { toFun := fun n => n - m
+          invFun := fun n => n + m
+          left_inv := by
+            intro n
+            exact sub_add_cancel n m
+          right_inv := by
+            intro n
+            exact add_sub_cancel_right n m }
       congr 1
       exact e.tsum_eq H'
     simp_rw [hcol]
