@@ -1,6 +1,8 @@
 import ReverseYoung
 
-/-! Audit the 215 existing named proof declarations. -/
+#print axioms ReverseYoung.quasiNorm_nonneg
+
+/-! Audit the 216 existing named proof declarations. -/
 
 #print axioms ReverseYoung.memTwo_of_memOne_candidate
 #print axioms ReverseYoung.memOne_square_candidate

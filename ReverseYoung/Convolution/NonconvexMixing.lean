@@ -151,7 +151,7 @@ theorem mixing_witness_output_candidate {G : Type*} [AddCommGroup G] (n : G) (hn
   dsimp only
   have hzero : 1-2*α ≠ 0 := by
     intro hz
-    simp [hz] at hr
+    norm_num [hz] at hr
   have hside : (1-2*α)/|1-2*α| = if 0≤1-2*α then 1 else -1 := by
     split_ifs with h
     · rw [abs_of_nonneg h,div_self hzero]
@@ -164,12 +164,14 @@ theorem mixing_witness_output_candidate {G : Type*} [AddCommGroup G] (n : G) (hn
     simp only [mix,conv_delta_left_candidate,sub_zero]
     by_cases hi : i=n
     · subst i
-      simp only [mixingWitness,delta,if_true,hn,Ne.symm hn,mul_one,mul_zero,add_zero,zero_add]
+      simp only [mixingWitness,neg_neg,delta,if_pos rfl,if_neg hn,if_neg (Ne.symm hn),
+        mul_one,mul_zero,add_zero,zero_add]
       rw [hleft,hside]
       split_ifs <;> simp [hn,Ne.symm hn]
     · by_cases hj : i=-n
       · subst i
-        simp only [mixingWitness,neg_neg,delta,if_true,hn,Ne.symm hn,mul_one,mul_zero,add_zero,zero_add]
+        simp only [mixingWitness,neg_neg,delta,if_pos rfl,if_neg hn,if_neg (Ne.symm hn),
+          mul_one,mul_zero,add_zero,zero_add]
         rw [hright,hside]
         split_ifs <;> simp [hn,Ne.symm hn]
       · have hni : -i≠n := by intro h; apply hj; simpa using congrArg Neg.neg h
