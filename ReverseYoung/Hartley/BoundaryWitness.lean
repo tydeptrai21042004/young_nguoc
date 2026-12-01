@@ -14,7 +14,7 @@ noncomputable def boundaryY (a t : ℝ) (j : ℕ) : ℝ := boundaryS a t j+bound
 
 theorem prepend_summable_candidate (f : ℕ → ℝ) (hf : Summable (fun j : ℕ => f (j+1))) :
     Summable f ∧ (∑' j,f j)=f 0+(∑' j,f (j+1)) := by
-  have h : Summable f := (summable_nat_add_iff (f := f) 1).2 hf
+  have h : Summable f := (summable_nat_add_iff (f := f) 1).1 hf
   exact ⟨h,h.tsum_eq_zero_add⟩
 
 theorem boundary_chain_candidate (a t : ℝ) (ha : 0<a) (ha1 : a≤1) (ht : 0<t) (ht1 : t<1) :
