@@ -25,19 +25,28 @@ theorem signed_conv_mem_v5 {G : Type*} [AddCommGroup G] (f g : G → ℝ)
   apply Summable.of_nonneg_of_le (fun i => abs_nonneg _) _ hs
   intro n
   unfold conv
-  simpa only [Real.norm_eq_abs, abs_mul] using (norm_tsum_le_tsum_norm (f := fun i => f i * g (n-i))
-    (by simpa only [Real.norm_eq_abs, abs_mul] using
-      conv_summand_summable (F := fun i => |f i|) (H := fun i => |g i|)
-        (fun i => abs_nonneg _) (fun i => abs_nonneg _) (abs_mem_one_v5 f hf) (abs_mem_one_v5 g hg) n))
+  have hrow : Summable (fun i : G => |f i| * |g (n-i)|) :=
+    conv_summand_summable (F := fun i => |f i|) (H := fun i => |g i|)
+      (fun i => abs_nonneg (f i)) (fun i => abs_nonneg (g i))
+      (abs_mem_one_v5 f hf) (abs_mem_one_v5 g hg) n
+  have hnorm : Summable (fun i : G => ‖f i * g (n-i)‖) := by
+    simpa only [Real.norm_eq_abs, abs_mul] using hrow
+  simpa only [Real.norm_eq_abs, abs_mul] using
+    (norm_tsum_le_tsum_norm (f := fun i : G => f i * g (n-i)) hnorm)
 
 theorem abs_product_summable_v5 {G : Type*} (f g : G → ℝ)
     (hf : MemSeq 1 f) (hg : MemSeq 1 g) : Summable (fun ij : G × G => |f ij.1| * |g ij.2|) := by
   let F : G → ℝ≥0∞ := fun i => ENNReal.ofReal |f i|
   let H : G → ℝ≥0∞ := fun i => ENNReal.ofReal |g i|
   have hsum : (∑' ij : G × G, F ij.1 * H ij.2) = (∑' i, F i) * (∑' j, H j) := by
-    rw [ENNReal.tsum_prod]
-    simp_rw [ENNReal.tsum_mul_left]
-    rw [ENNReal.tsum_mul_right]
+    calc
+      (∑' ij : G × G, F ij.1 * H ij.2) = ∑' i : G, ∑' j : G, F i * H j :=
+        ENNReal.tsum_prod (f := fun i j : G => F i * H j)
+      _ = ∑' i : G, F i * (∑' j : G, H j) := by
+        congr 1
+        funext i
+        exact ENNReal.tsum_mul_left
+      _ = (∑' i : G, F i) * (∑' j : G, H j) := ENNReal.tsum_mul_right
   have hfinite : (∑' ij : G × G, F ij.1 * H ij.2) ≠ ⊤ := by
     rw [hsum]
     dsimp [F,H]
@@ -93,7 +102,7 @@ theorem conv_assoc_v5 {G : Type*} [AddCommGroup G] (f g h : G → ℝ)
     apply Summable.of_norm_bounded hdom
     intro ij
     dsimp [D,e]
-    rw [Real.norm_eq_abs,abs_mul,abs_mul]
+    simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_left (abs_le_mass hh _) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
   have hswap : (∑' j, ∑' i, f i*g (j-i)*h (n-j)) = ∑' i, ∑' j, f i*g (j-i)*h (n-j) := by
     exact (Summable.tsum_comm (f := fun j i => f i*g (j-i)*h (n-j)) hs).symm
