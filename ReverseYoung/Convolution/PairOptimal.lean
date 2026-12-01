@@ -38,7 +38,8 @@ theorem phi_chord_candidate (s x y a b : ℝ) (hs : 0 < s) (hs1 : s < 1)
 theorem phi_decreasing_candidate (s x y : ℝ) (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) : pairPhi s y ≤ pairPhi s x := by
   by_cases hz : y=0
-  · have : x=0 := by linarith; simp [hz,this]
+  · have hx0 : x = 0 := by linarith
+    rw [hz, hx0]
   have hypos : 0<y := lt_of_le_of_ne (hx.trans hxy) (Ne.symm hz)
   let a := (1+x/y)/2
   let b := (1-x/y)/2
@@ -80,9 +81,21 @@ theorem phi_product_chord_candidate (s c w : ℝ) (hs : 0<s) (hs1 : s<1)
   let b := (w-c*w)/(1-c*w)
   have ha : 0≤a := div_nonneg (sub_nonneg.mpr hw1) hd.le
   have hb : 0≤b := div_nonneg (sub_nonneg.mpr hcw) hd.le
-  have hab : a+b=1 := by dsimp [a,b]; field_simp [hd.ne'] <;> ring
-  have h1 : a*(c*w)+b*1=w := by dsimp [a,b]; field_simp [hd.ne'] <;> ring
-  have h2 : b*(c*w)+a*1=c*w+1-w := by dsimp [a,b]; field_simp [hd.ne'] <;> ring
+  have hab : a+b=1 := by
+    change (1-w)/(1-c*w) + (w-c*w)/(1-c*w) = 1
+    rw [← add_div]
+    apply (div_eq_iff hd.ne').2
+    ring
+  have h1 : a*(c*w)+b*1=w := by
+    change ((1-w)/(1-c*w))*(c*w) + ((w-c*w)/(1-c*w))*1 = w
+    simp only [div_mul_eq_mul_div, ← add_div]
+    apply (div_eq_iff hd.ne').2
+    ring
+  have h2 : b*(c*w)+a*1=c*w+1-w := by
+    change ((w-c*w)/(1-c*w))*(c*w) + ((1-w)/(1-c*w))*1 = c*w+1-w
+    simp only [div_mul_eq_mul_div, ← add_div]
+    apply (div_eq_iff hd.ne').2
+    ring
   have hA := phi_chord_candidate s (c*w) 1 a b hs hs1 ⟨by linarith, hcw.trans hw1⟩ (by norm_num) ha hb hab
   have hB := phi_chord_candidate s (c*w) 1 b a hs hs1 ⟨by linarith, hcw.trans hw1⟩ (by norm_num) hb ha (by linarith)
   rw [h1] at hA
@@ -165,8 +178,17 @@ theorem pair_optimal_candidate : pairOptimal := by
   have hρ : 0<rho := by dsimp [rho]; linarith
   have hc : 0<rho⁻¹ := inv_pos.mpr hρ
   have hc1 : rho⁻¹<1 := (inv_lt_one₀ hρ).2 hr
-  have hm : 0≤mConst s rho := by unfold mConst; positivity
-  have hratio (a b : ℝ) (ha : 0≤a) (hb : 0≤b) (ht : 0<a+b) : 0≤pairRatio s α a b := by unfold pairRatio; positivity
+  have hm : 0 ≤ mConst s rho := by
+    unfold mConst
+    exact div_nonneg (by norm_num) (Real.rpow_nonneg
+      (add_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ 1+rho⁻¹) s)
+        (Real.rpow_nonneg (by linarith : 0 ≤ 1-rho⁻¹) s)) _)
+  have hratio (a b : ℝ) (ha : 0≤a) (hb : 0≤b) (ht : 0<a+b) : 0≤pairRatio s α a b := by
+    unfold pairRatio
+    exact div_nonneg
+      (Real.rpow_nonneg (add_nonneg (Real.rpow_nonneg (abs_nonneg _) _)
+        (Real.rpow_nonneg (abs_nonneg _) _)) _)
+      (Real.rpow_nonneg (add_nonneg (Real.rpow_nonneg ha _) (Real.rpow_nonneg hb _)) _)
   have hl (a b : ℝ) (ha : 0≤a) (hb : 0≤b) (ht : 0<a+b) : mConst s rho≤pairRatio s α a b := by
     apply (Real.rpow_le_rpow_iff hm (hratio a b ha hb ht) hs).1
     rw [mConst_power_candidate s rho hs hr,pair_ratio_power_candidate s α a b hs ha hb ht]
@@ -181,8 +203,13 @@ theorem pair_optimal_candidate : pairOptimal := by
     rw [pair_ratio_power_candidate s α a b hs ha hb ht,mConst_power_candidate s rho hs hr]
     change pairPhi s (rho*(|a-b|/(a+b)))/pairPhi s (|a-b|/(a+b))≤_
     rw [hz,mul_inv_cancel₀ hρ.ne']
-  refine ⟨hl,he,1+rho⁻¹,1-rho⁻¹,by linarith,by linarith,by ring_nf; norm_num,?_⟩
-  apply he <;> try linarith
-  rw [show 1+rho⁻¹-(1-rho⁻¹)=2*rho⁻¹ by ring,abs_of_nonneg (by positivity : 0≤2*rho⁻¹)]
-  ring
+  have hw₁ : 0 ≤ 1+rho⁻¹ := by linarith
+  have hw₂ : 0 ≤ 1-rho⁻¹ := by linarith
+  have hwsum : 0 < (1+rho⁻¹)+(1-rho⁻¹) := by linarith
+  refine ⟨hl, he, 1+rho⁻¹, 1-rho⁻¹, hw₁, hw₂, hwsum, ?_⟩
+  apply he _ _ hw₁ hw₂ hwsum
+  rw [show 1+rho⁻¹-(1-rho⁻¹)=2*rho⁻¹ by ring,
+    abs_of_nonneg (mul_nonneg (by norm_num : 0 ≤ (2:ℝ)) hc.le),
+    show (1+rho⁻¹)+(1-rho⁻¹)=2 by ring]
+  <;> ring
 end ReverseYoung

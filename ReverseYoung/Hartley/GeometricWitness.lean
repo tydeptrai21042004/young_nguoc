@@ -29,7 +29,9 @@ theorem odd_sequence_mem_candidate (p : ℝ) (hp : 0 < p) (x y : ℕ → ℝ)
   let f : (ℕ ⊕ (ℕ ⊕ ℤ)) → ℝ := fun k => rpowR |Sum.elim x (Sum.elim y (fun _ : ℤ => 0)) k| p
   have h1 : Summable (f ∘ Sum.inl) := by simpa [f,Function.comp_def,abs_of_nonneg (hx _)] using hxs
   have h2 : Summable ((f ∘ Sum.inr) ∘ Sum.inl) := by simpa [f,Function.comp_def,abs_of_nonneg (hy _)] using hys
-  have h3 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := by simp [f,Function.comp_def,Real.zero_rpow hp.ne']
+  have h3 : Summable ((f ∘ Sum.inr) ∘ Sum.inr) := by
+    simp [f, Function.comp_def, Real.zero_rpow hp.ne']
+    <;> exact (summable_zero : Summable (0 : ℤ → ℝ))
   have hright : Summable (f ∘ Sum.inr) := Summable.sum (f ∘ Sum.inr) h2 h3
   have hf : Summable f := Summable.sum f h1 hright
   refine ⟨hp,?_⟩
@@ -59,8 +61,14 @@ theorem geometric_chain_candidate (t : ℝ) (ht : 0 < t) (ht1 : t < 1) :
     intro j
     rw [pow_succ]
     exact mul_le_of_le_one_right (pow_nonneg ht.le j) ht1.le
-  · intro j; rw [pow_succ]; ring
-  · intro j; rw [pow_succ]; ring
+  · intro j
+    change (1-t)*t^j = t^j - t^(j+1)
+    rw [pow_succ]
+    ring
+  · intro j
+    change (1+t)*t^j = t^j + t^(j+1)
+    rw [pow_succ]
+    ring
 
 theorem geometric_input_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) (ht1 : t < 1) :
     let x : ℕ → ℝ := fun j => (1-t)*t^j
@@ -97,7 +105,10 @@ theorem geometric_output_candidate (p t : ℝ) (hp : 0 < p) (ht : 0 < t) (ht1 : 
   have hs := geometric_power_sum_candidate p t (1+t^2) hp ht ht1 (by positivity)
   have hmerge (j : ℕ) : U (-2*((j:ℤ)+1))=(1+t^2)*t^j := by
     change hartley (delta (-1:ℤ)) G (-2*((j:ℤ)+1))=_
-    rw [ho.2.1 j,pow_add]; ring
+    rw [ho.2.1 j]
+    change t^j + t^(j+2) = (1+t^2)*t^j
+    rw [pow_add]
+    ring
   have hzero : U 0=1+t := by simpa using ho.1
   have he := even_energy_decomposition p hp U (1+t) (fun j => (1+t^2)*t^j) (by positivity)
     (fun j => by positivity) hzero ho.2.2.1 hmerge ho.2.2.2 hs.1
@@ -126,13 +137,19 @@ theorem chain_deficit_sharp_candidate : chainDeficitSharp := by
   have hseries := chain_deficit_candidate q G x y (fun j => t^j) hq hq1 hdata hG1 hGq hc
   have hineq := hbound G x y (fun j => t^j) hdata hG1 hGq hc
   have hxs := (geometric_power_sum_candidate q t (1-t) hq ht ht1 (sub_nonneg.mpr ht1.le)).1
+  have hxnonneg (j : ℕ) : 0 ≤ x j := by
+    change 0 ≤ (1-t)*t^j
+    exact mul_nonneg (sub_nonneg.mpr ht1.le) (pow_nonneg ht.le j)
+  have hxzero : 0 < x 0 := by
+    change 0 < (1-t)*t^0
+    simpa only [pow_zero, mul_one] using sub_pos.mpr ht1
   have hsumpos : 0 < ∑' j : ℕ, rpowR (x j) q := by
-    have hp : 0 < rpowR (x 0) q := Real.rpow_pos_of_pos (by dsimp [x]; simpa using sub_pos.mpr ht1) _
-    exact hp.trans_le (hxs.le_tsum 0 (fun j _ => Real.rpow_nonneg (by dsimp [x]; positivity) _))
+    have hp : 0 < rpowR (x 0) q := Real.rpow_pos_of_pos hxzero _
+    exact hp.trans_le (hxs.le_tsum 0 (fun j _ => Real.rpow_nonneg (hxnonneg j) _))
   have hmin (j : ℕ) : min (rpowR (x j) q) (rpowR (y (j+1)) q)=rpowR (x j) q := by rw [← hxy j,min_self]
   have hdef (j : ℕ) : deficitTerm q (x j) (y (j+1))=(2-rpowR 2 q)*rpowR (x j) q := by
     rw [← hxy j]
-    exact deficit_equal_candidate q (x j) (by dsimp [x]; positivity)
+    exact deficit_equal_candidate q (x j) (hxnonneg j)
   simp_rw [hmin] at hineq
   rw [hseries.2.1] at hineq
   simp_rw [hdef] at hineq
