@@ -1,64 +1,115 @@
-# ReverseYoung — clean Lean source project
+# A Geometric Approach to the Reverse Young Inequality for Discrete Convolution
 
-Formalization development for *A Geometric Approach to the Reverse Young Inequality for Discrete Convolution*.
+Lean 4 formalization accompanying the manuscript *A Geometric Approach to the Reverse Young Inequality for Discrete Convolution* by Tran Kim Huong.
 
-## Build
+The project develops a quantitative geometric principle for reflection-coupled operators on countable spaces with an involution and applies it to reverse Young inequalities for reflection mixing and discrete $h$-Hartley convolution. The formalization uses Mathlib and covers the principal results of the manuscript, including sharpness arguments and certified strict numerical inequalities.
 
-Requirements: Lean 4 / Lake v4.24.0, Mathlib v4.24.0, Git, Bash, curl for initial setup, and Python 3 for the axiom audit. Internet access is needed for first-time dependency installation.
+## Mathematical contributions
 
-```sh
+- A geometric remainder inequality for $U=P_{\mathrm e}B+P_{\mathrm o}A$, under the energy condition $\|A\|_2\leq\lambda\|B\|_2$.
+- Sharpness of the energy threshold $\lambda=\sqrt{2}$ for the existence of a positive remainder coefficient.
+- Reverse Young constants for reflection mixing, including exact constants in the convex regime and at the nonconvex endpoints, and two-sided bounds in the nonconvex interior.
+- Reverse Young inequalities with a remainder for discrete $h$-Hartley convolution, including explicit upper bounds below one for suitable exponents.
+- A parametrization of one-sided cancellation chains, a sharp quasi-norm deficit inequality, and geometric witness families.
+
+The classical discrete reverse Young inequality is also proved directly in Lean as a supporting result.
+
+## Verification status
+
+**Passed on 1 December 2026**, according to the recorded Colab verification run.
+
+| Item | Result |
+|---|---|
+| Verified source revision | [`cd41da67`](https://github.com/tydeptrai21042004/young_nguoc/tree/cd41da67e47c8e6edd6ecd1dd40adb0752d88358) |
+| Lean | 4.24.0 |
+| Mathlib | v4.24.0 (`f897ebcf72cd16f89ab4577d0c826cd14afaafc7`) |
+| Lean source files | 42 |
+| Lean source lines | 5,201 |
+| Tracked manuscript statement checks | 36/36 passed |
+| Named theorem and lemma dependency audits | 216/216 passed |
+| Strict build and audit | Passed |
+| Compilation errors / failed modules | 0 / 0 |
+| Unconfirmed modules | 0 |
+| Unexpected axiom dependencies | 0 |
+| Reported warnings | 106 |
+
+The recorded run reused an existing Lean toolchain, Mathlib installation and build cache. It completed the root build and the dependency audit successfully; it was not a clean rebuild of all dependencies.
+
+The root file `ReverseYoung.lean` imports the mathematical modules and checks each tracked manuscript proposition against its proof declaration. `Tests/AxiomAudit.lean` reports transitive axiom dependencies, and `build.sh` checks the audit inventory and rejects unexpected dependencies. The permitted standard axioms are `propext`, `Classical.choice`, and `Quot.sound`. The strict script also rejects explicit proof-bypass tokens in the project library sources.
+
+## Reproduce the verification
+
+Requirements: Git, Bash, curl, Python 3, and internet access for the initial Lean and Mathlib installation. The Lean and Mathlib versions are specified in `lean-toolchain` and `lakefile.toml`.
+
+Clone the repository and check out the verified revision:
+
+```bash
+git clone https://github.com/tydeptrai21042004/young_nguoc.git
+cd young_nguoc
+git checkout cd41da67e47c8e6edd6ecd1dd40adb0752d88358
 bash build.sh --setup
 ```
 
-On subsequent runs:
+For subsequent runs with the dependencies installed:
 
-```sh
+```bash
 bash build.sh
+```
+
+The strict verification script builds the root module, checks the proof inventory, and audits all 216 named declarations. A successful run ends with:
+
+```text
+Build and dependency audit passed for 216 named declarations.
+The 36 tracked statement checks are included in the root build.
 ```
 
 For compilation alone, after setup:
 
-```sh
+```bash
 lake build
 ```
 
-The root module imports every mathematical source (directly or transitively) and type-checks each of the 36 tracked manuscript propositions against its proof declaration. The optional strict build script additionally checks the transitive axiom dependencies of all 216 named proof declarations. It fails on build errors or unexpected axiom dependencies.
+For the raw axiom dependency reports:
 
-## Layout
+```bash
+lake env lean Tests/AxiomAudit.lean
+```
 
-- `ReverseYoung/Foundations/`: sequence spaces, extended energies, involutions, square summability.
-- `ReverseYoung/Geometry/`: scalar inequalities, energy compatibility, remainder, sharpness.
-- `ReverseYoung/Convolution/`: ordinary convolution, reverse Young, transfer, optimal constants, mixing, normalized kernel.
-- `ReverseYoung/Hartley/`: weighted Hartley scaling, autocorrelation, cancellation chains, bounds, numerical certificates, asymptotics.
-- `ReverseYoung/Statements/`: the 36 independently stated principal mathematical targets.
-- `ReverseYoung.lean`: minimal root import graph and all 36 statement checks.
-- `Tests/AxiomAudit.lean`: kernel dependency checks.
+The source distribution does not bundle Lean or Mathlib and is not an offline installation. The recorded Mathlib commit above identifies the dependency used in the successful run.
 
-## Status and manuscript scope
+## Repository structure
 
-This is a source-level repair against commit `b8d506005a701a9b069a8e1d3c6754b6e691d13d`, not a kernel-certified release. The latest supplied log confirms that WeightedWitness compiled; NonconvexMixing failed on three obligations in its two-point witness proof. The repair uses the original nonzero hypothesis and direct conditional simplification, preserving the proposition and witness. No theorem statements are removed or weakened. The audit now includes `ReverseYoung.quasiNorm_nonneg`, which was omitted from the 215-entry list.
-
-All 40 mathematical modules are reachable from `ReverseYoung.lean`; the 36 statement checks and all 216 named theorem/lemma declarations remain in the project. The source inventory is distinct from successful compilation. A strict build must succeed, and all 216 dependency reports must contain only the permitted standard axioms, before describing these targets as verified. The archive does not contain Lean or Mathlib and is not an offline bundle.
-
-### Manuscript mapping
-
-| Manuscript result | Main proof module(s) |
+| Path | Contents |
 |---|---|
-| Lemma 2.1 (scalar inequalities, equality, sharpness) | Geometry/ScalarCancellation, ScalarEquality, ScalarInequalities, Balance, SecondOrder |
-| Proposition 2.2 (compatibility) | Geometry/Compatibility |
-| Theorem 2.3 and Proposition 2.4 (remainder and sharp threshold) | Geometry/Remainder, SharpThreshold |
-| Ordinary reverse Young and mass; Corollary 3.1 | Convolution/ReverseYoungProof, Mass, Transfer |
-| Lemma 3.2 and Theorem 3.3 (pair and mixing constants) | Convolution/PairOptimal, Optimality, NonconvexMixing |
-| Remark 3.4; Corollary 3.5 | Convolution/Optimality, Kernel |
-| Weighted Hartley definition and normalization; autocorrelation | Hartley/Scaling, WeightedWitness, Autocorrelation |
-| Corollary 4.1 and global bounds | Hartley/MainRemainder |
-| Four-point and near-endpoint bounds | Hartley/DeltaWitnesses, WeightedWitness, NearEndpoint |
-| Propositions 4.2 and 4.3 (chain and sharp deficit) | Hartley/CancellationChain, ChainRecurrence, ChainSeries, Deficit, GeometricWitness |
-| Example 4.4 (geometric and boundary families and numerical strict inequalities) | Hartley/GeometricWitness, WeightedWitness, BoundaryWitness, NumericalCertificates |
-| Remark 4.5 (small-q limit and minimizer) | Hartley/Asymptotic, Deficit |
+| `ReverseYoung/Foundations/` | Sequence spaces, extended energies, involutions, square summability |
+| `ReverseYoung/Geometry/` | Scalar inequalities, energy compatibility, remainder and sharpness |
+| `ReverseYoung/Convolution/` | Ordinary convolution, reverse Young, transfer, optimal constants, reflection mixing, normalized kernels |
+| `ReverseYoung/Hartley/` | Weighted scaling, autocorrelation, cancellation chains, upper bounds, numerical certificates, asymptotics |
+| `ReverseYoung/Statements/` | Independently stated mathematical targets |
+| `ReverseYoung.lean` | Root module and 36 statement checks |
+| `Tests/AxiomAudit.lean` | Transitive axiom dependency audit |
+| `build.sh` | Setup, build and strict verification |
+| `lean-toolchain`, `lakefile.toml` | Lean toolchain and Mathlib dependency configuration |
 
-The 36 checks cover principal mathematical claims rather than every displayed equation or decimal rounding. In particular, numerical certificates prove strict bounds below one; they do not certify the printed six-place decimal approximations. The nonconvex mixing result uses positive lattice dimension, which should be explicit in the manuscript. The near-endpoint existence statement allows its neighborhood to depend on the fixed witness parameter t. The statement checks refer to actual theorem declarations, not replacement proofs or empirical tests.
+## Correspondence with the manuscript
 
-### Existing Colab runtime
+| Manuscript result | Main proof module(s), relative to `ReverseYoung/` |
+|---|---|
+| Lemma 2.1: scalar inequalities, equality and sharpness | `Geometry/ScalarCancellation`, `ScalarEquality`, `ScalarInequalities`, `Balance`, `SecondOrder` |
+| Proposition 2.2: energy compatibility | `Geometry/Compatibility` |
+| Theorem 2.3 and Proposition 2.4: remainder and sharp threshold | `Geometry/Remainder`, `SharpThreshold` |
+| Ordinary reverse Young, mass identity and Corollary 3.1 | `Convolution/ReverseYoungProof`, `Mass`, `Transfer` |
+| Lemma 3.2 and Theorem 3.3: pair and mixing constants | `Convolution/PairOptimal`, `Optimality`, `NonconvexMixing` |
+| Remark 3.4 and Corollary 3.5 | `Convolution/Optimality`, `Kernel` |
+| Weighted Hartley normalization and autocorrelation | `Hartley/Scaling`, `WeightedWitness`, `Autocorrelation` |
+| Corollary 4.1 and global bounds | `Hartley/MainRemainder` |
+| Four-point and near-endpoint bounds | `Hartley/DeltaWitnesses`, `WeightedWitness`, `NearEndpoint` |
+| Propositions 4.2 and 4.3: cancellation chains and sharp deficit | `Hartley/CancellationChain`, `ChainRecurrence`, `ChainSeries`, `Deficit`, `GeometricWitness` |
+| Example 4.4: geometric and boundary families, strict numerical bounds | `Hartley/GeometricWitness`, `WeightedWitness`, `BoundaryWitness`, `NumericalCertificates` |
+| Remark 4.5: small-exponent limit and minimizer | `Hartley/Asymptotic`, `Deficit` |
 
-After applying the patch to GitHub, use a no-reinstallation runner with expected audit count 216 (not the old V11 runner with embedded older source hashes). Keep the existing `/content/young_nguoc/.lake` and Lean toolchain. Run `bash build.sh` with the existing toolchain on PATH. The strict script must fail if compilation or the dependency audit fails.
+## Scope of the formalization
+
+The 36 statement checks cover the principal mathematical claims, including the infinite-dimensional remainder inequality in extended-valued form. The formalization treats the nonconvex reflection-mixing result in positive lattice dimension and permits the near-endpoint neighborhood to depend on the fixed witness parameter.
+
+The numerical certificates prove the strict inequalities below one using exact rational parameters and rigorous power bounds. They do not certify the six-decimal rounding of the displayed approximations. The sharp energy threshold is established, but optimality of the explicit remainder coefficient is not claimed. The optimal Hartley constant is bounded rather than determined throughout the interior exponent region.
