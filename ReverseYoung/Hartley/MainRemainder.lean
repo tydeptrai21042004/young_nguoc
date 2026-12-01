@@ -51,9 +51,11 @@ theorem hartley_normalized_remainder_v5 (p q r : ℝ) (he : Interior p q r)
     intro hz
     have hp := mul_pos (norm_positive_candidate hF.1 hFG.2.2.2.2.1)
       (norm_positive_candidate hG.1 hFG.2.2.2.2.2)
-    rw [hz] at hmassB
-    simp [quasiNorm,energy,Real.rpow_one] at hmassB
-    linarith
+    have hzero : quasiNorm 1 (0 : ℤ → ℝ) = 0 := by
+      rw [mass_eq_tsum_abs]
+      simp
+    rw [hz, hzero] at hmassB
+    exact hp.ne' hmassB.symm
   have hBeq : quasiNorm 2 A = quasiNorm 2 B := (autocorrelation_candidate F G hF.1 hG.1).2.2
   have hsqrt : 1 < Real.sqrt 2 := by
     have hs := Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
@@ -65,7 +67,8 @@ theorem hartley_normalized_remainder_v5 (p q r : ℝ) (he : Interior p q r)
   have hpow := Real.rpow_le_rpow hMp.le hM (by linarith [he.hr1] : 0 ≤ 2-r)
   have hcompare : kappa r 1*(quasiNorm 2 B)^2/rpowR P (2-r) ≤
       kappa r 1*(quasiNorm 2 B)^2/rpowR (massBound A B) (2-r) :=
-    div_le_div_of_nonneg_left (by positivity) (Real.rpow_pos_of_pos hMp _) hpow
+    div_le_div_of_nonneg_left (mul_nonneg hK.le (sq_nonneg (quasiNorm 2 B)))
+      (Real.rpow_pos_of_pos hMp _) hpow
   have hfirst := (add_le_add_left (ENNReal.ofReal_le_ofReal hcompare) _).trans hmain
   have hBnorm : ENNReal.ofReal P ≤ extendedNorm r B := by
     have hh := reverse_young_group_candidate p q r he.admissible F (rev G) hRG

@@ -19,10 +19,14 @@ theorem geo_log_derivative_v5 (t : ℝ) (ht : 0<t) (ht1 : t<1) :
   have hp : 0<1+t := by linarith
   have hm : 0<1-t := by linarith
   have hs : 0<1+t^2 := by positivity
-  have h1 := HasDerivAt.const_rpow hp (hasDerivAt_id (0:ℝ))
-  have h2 := HasDerivAt.const_rpow ht (hasDerivAt_id (0:ℝ))
-  have h3 := HasDerivAt.const_rpow hs (hasDerivAt_id (0:ℝ))
-  have h4 := HasDerivAt.const_rpow hm (hasDerivAt_id (0:ℝ))
+  have h1 : HasDerivAt (fun q : ℝ => rpowR (1+t) q) (Real.log (1+t)) 0 := by
+    simpa only [Real.rpow_zero, one_mul] using (Real.hasStrictDerivAt_const_rpow hp 0).hasDerivAt
+  have h2 : HasDerivAt (fun q : ℝ => rpowR t q) (Real.log t) 0 := by
+    simpa only [Real.rpow_zero, one_mul] using (Real.hasStrictDerivAt_const_rpow ht 0).hasDerivAt
+  have h3 : HasDerivAt (fun q : ℝ => rpowR (1+t^2) q) (Real.log (1+t^2)) 0 := by
+    simpa only [Real.rpow_zero, one_mul] using (Real.hasStrictDerivAt_const_rpow hs 0).hasDerivAt
+  have h4 : HasDerivAt (fun q : ℝ => rpowR (1-t) q) (Real.log (1-t)) 0 := by
+    simpa only [Real.rpow_zero, one_mul] using (Real.hasStrictDerivAt_const_rpow hm 0).hasDerivAt
   have hN : HasDerivAt (geoNumer t) (Real.log (1+t^2)-Real.log t) 0 := by
     convert (h1.mul ((hasDerivAt_const (0:ℝ) (1:ℝ)).sub h2)).add h3 using 1 <;>
       simp [geoNumer,Real.rpow_zero] <;> ring
@@ -46,7 +50,7 @@ theorem geo_exp_slope_v5 (t : ℝ) (ht : 0<t) (ht1 : t<1) :
     congr 1; ring
   unfold geoLogSlope
   rw [hlog,Real.exp_sub,Real.exp_sub,Real.exp_log hs,Real.exp_log ht,hhalf]
-  ring
+  field_simp [ht.ne', (Real.sqrt_pos.2 ht2).ne'] <;> ring
 
 theorem geo_ratio_log_v5 (t q : ℝ) (ht : 0<t) (ht1 : t<1) (hq : 0<q) :
     geoQ q q t / rpowR 2 (1-1/q) = Real.exp (geoLog t q/q)/2 := by
@@ -59,10 +63,12 @@ theorem geo_ratio_log_v5 (t q : ℝ) (ht : 0<t) (ht1 : t<1) (hq : 0<q) :
   let k := 1-rpowR t q
   have hk : 0<k := by dsimp [k]; linarith
   have hN : 0<geoNumer t q := by unfold geoNumer; exact add_pos (mul_pos (Real.rpow_pos_of_pos hp _) hk) (Real.rpow_pos_of_pos hs _)
-  have hD : 0<geoDenom t q := by unfold geoDenom; positivity
+  have hD : 0 < geoDenom t q := by
+    unfold geoDenom
+    exact div_pos (add_pos (Real.rpow_pos_of_pos hm q) (Real.rpow_pos_of_pos hp q)) (by norm_num)
   have he1 : rpowR (1+t) q + rpowR (1+t^2) q / k = geoNumer t q / k := by
     unfold geoNumer; change _ = (rpowR (1+t) q*k+rpowR (1+t^2) q)/k
-    field_simp [hk.ne']
+    field_simp [hk.ne'] <;> ring
   have he2 : (rpowR (1-t) q + rpowR (1+t) q)/k = (2*geoDenom t q)/k := by unfold geoDenom; ring
   have hpow : rpowR 2 (1-1/q) = 2 / rpowR 2 (1/q) := by
     rw [Real.rpow_sub (by norm_num : (0:ℝ)<2),Real.rpow_one]

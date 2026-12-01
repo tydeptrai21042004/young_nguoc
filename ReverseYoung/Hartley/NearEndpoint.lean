@@ -12,10 +12,12 @@ theorem four_endpoint_lt_candidate (q t : ℝ) (hq : 0<q) (hq1 : q<1) (ht : 0<t)
       have h := Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1:ℝ)<2) hq1
       rw [Real.rpow_one] at h
       linarith
-    have hp : 0<min (rpowR 1 q) (rpowR t q) := lt_min (by simp) (Real.rpow_pos_of_pos ht _)
+    have hp : 0 < min (rpowR 1 q) (rpowR t q) :=
+      lt_min_iff.mpr ⟨Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 1) q,
+        Real.rpow_pos_of_pos ht q⟩
     have hpos := mul_pos hc hp
     unfold deficitTerm at hh
-    rw [Real.one_rpow] at hh
+    simp only [Real.one_rpow] at hh hpos
     linarith
   let A := rpowR t q+rpowR (1+t) q+rpowR (1+2*t) q
   let B := 2*rpowR t q+1+rpowR (1+2*t) q
@@ -29,7 +31,8 @@ theorem four_endpoint_lt_candidate (q t : ℝ) (hq : 0<q) (hq1 : q<1) (ht : 0<t)
       (Real.rpow_pos_of_pos (by linarith) _)
   have hab : A<B := by dsimp [A,B]; linarith
   unfold fourQ
-  exact (div_lt_one (Real.rpow_pos_of_pos hB _)).2 (Real.rpow_lt_rpow hA.le hab (by positivity))
+  exact (div_lt_one (Real.rpow_pos_of_pos hB (1/q))).2
+    (Real.rpow_lt_rpow hA.le hab (one_div_pos.mpr hq))
 
 theorem four_quotient_continuous_candidate (q t : ℝ) (hq : 0<q) (ht : 0<t) :
     ContinuousAt (fun r : ℝ => fourQ q r t) q := by

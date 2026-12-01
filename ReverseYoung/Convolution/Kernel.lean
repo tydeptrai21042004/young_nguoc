@@ -10,10 +10,17 @@ theorem memTwo_of_memOne_candidate {ι : Type*} {f : ι → ℝ} (hf : MemSeq 1 
 
 theorem memOne_square_candidate {ι : Type*} {f : ι → ℝ} (hf : MemSeq 1 f) : MemSeq 1 (fun i => (f i)^2) := by
   refine ⟨by norm_num,?_⟩
-  simpa only [Real.rpow_one,abs_of_nonneg (sq_nonneg _)] using square_summable_of_memOne hf
+  have hsq : ∀ i : ι, |(f i)^2| = (f i)^2 :=
+    fun i => abs_of_nonneg (sq_nonneg (f i))
+  simp only [Real.rpow_one, hsq]
+  exact square_summable_of_memOne hf
 
 theorem mass_square_candidate {ι : Type*} (f : ι → ℝ) : quasiNorm 1 (fun i => (f i)^2) = sqSum f := by
-  simp [mass_eq_tsum_abs,sqSum,abs_of_nonneg (sq_nonneg _)]
+  rw [mass_eq_tsum_abs]
+  unfold sqSum
+  congr 1
+  funext i
+  exact abs_of_nonneg (sq_nonneg (f i))
 
 -- Weighted variance: E[X^2] - E[X]^2 >= 0. All rows are absolutely
 -- summable because nu and B have finite mass, and B is bounded.
@@ -89,9 +96,11 @@ theorem kernel_remainder_candidate : kernelRemainder := by
       (norm_positive_candidate (memOne_of_small_exponent he.hq he.hq1.le hFG.2.1).1 hFG.2.2.2.2.2)
     have hh := hBm.2.1
     change quasiNorm 1 B=quasiNorm 1 F*quasiNorm 1 G at hh
-    rw [hz] at hh
-    simp [quasiNorm,energy,Real.rpow_one] at hh
-    linarith
+    have hzero : quasiNorm 1 (0 : Lattice d → ℝ) = 0 := by
+      rw [mass_eq_tsum_abs]
+      simp
+    rw [hz, hzero] at hh
+    exact hp.ne' hh.symm
   have hsqrt : 1<Real.sqrt 2 := by
     have hs := Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
     nlinarith [Real.sqrt_nonneg (2:ℝ)]
