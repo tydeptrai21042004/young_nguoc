@@ -14,14 +14,19 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
       (continuousOn_id.rpow_const (fun _ _ => Or.inr hq.le)) (fun t ht => (Real.rpow_pos_of_pos ht q).ne')
   · intro t ht
     rw [interior_Ioi] at ht
+    change 0 < t at ht
     have ht1 : 0 < 1+t := by linarith
     have h1 := (((hasDerivAt_const t (1:ℝ)).add (hasDerivAt_id t)).rpow_const (Or.inl ht1.ne' : 1+t ≠ 0 ∨ 1 ≤ q)).sub (hasDerivAt_const t (1:ℝ))
     have h2 := Real.hasDerivAt_rpow_const (x := t) (p := q) (Or.inl ht.ne')
     have h := (h1.div h2 (Real.rpow_pos_of_pos ht q).ne').hasDerivWithinAt
     have hp1 : rpowR (1+t) q = (1+t)*rpowR (1+t) (q-1) := by
-      rw [show q=1+(q-1) by ring, Real.rpow_add ht1, Real.rpow_one]
+      calc
+        rpowR (1+t) q = rpowR (1+t) (1+(q-1)) := by congr 1 <;> ring
+        _ = _ := by rw [Real.rpow_add ht1, Real.rpow_one]
     have hp2 : rpowR t q = t*rpowR t (q-1) := by
-      rw [show q=1+(q-1) by ring, Real.rpow_add ht, Real.rpow_one]
+      calc
+        rpowR t q = rpowR t (1+(q-1)) := by congr 1 <;> ring
+        _ = _ := by rw [Real.rpow_add ht, Real.rpow_one]
     convert h using 1
     dsimp [d]
     congr 1
@@ -29,6 +34,7 @@ theorem deficit_ratio_monotone_candidate (q : ℝ) (hq : 0 < q) (hq1 : q < 1) :
     first | ring | rw [hp1,hp2]; ring
   · intro t ht
     rw [interior_Ioi] at ht
+    change 0 < t at ht
     have hp : rpowR (1+t) (q-1) ≤ 1 :=
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith)
     dsimp [d]

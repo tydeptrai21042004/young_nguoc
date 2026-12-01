@@ -25,8 +25,12 @@ theorem remainder_assembly_candidate (r lam T E W : ℝ)
   have hmax : 0 < max (2/aCoeff r) (1/dCoeff r) :=
     lt_of_lt_of_le (by positivity : 0 < 2/aCoeff r) (le_max_left _ _)
   have hden : 0 < max (2/aCoeff r) (1/dCoeff r)+1/cCoeff r := by positivity
-  have h := (div_le_iff₀ hden).2 (henergy.trans (mul_le_mul_of_nonneg_left hscale hden.le))
   unfold kappa
   rw [div_mul_eq_mul_div]
-  exact h
+  apply (div_le_iff₀ hden).2
+  calc
+    _ ≤ (max (2/aCoeff r) (1/dCoeff r)+1/cCoeff r)*E := henergy
+    _ ≤ (max (2/aCoeff r) (1/dCoeff r)+1/cCoeff r)*W :=
+      mul_le_mul_of_nonneg_left hscale hden.le
+    _ = W*(max (2/aCoeff r) (1/dCoeff r)+1/cCoeff r) := mul_comm _ _
 end ReverseYoung

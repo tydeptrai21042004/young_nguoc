@@ -25,8 +25,8 @@ theorem balance_curvature_candidate (r t : ℝ) (hr : 0 < r) (hr1 : r < 1)
     · intro x hx
       rw [interior_Ioi] at hx
       exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (mul_nonpos_of_nonpos_of_nonneg (by linarith) (Real.rpow_nonneg hx.le _))
-  have h := hconv.2 (show 1+t ∈ Ioi (0:ℝ) by dsimp; linarith)
-    (show 1-t ∈ Ioi (0:ℝ) by dsimp; linarith)
+  have h := hconv.2 (show 1+t ∈ Ioi (0:ℝ) by change 0 < 1+t; linarith)
+    (show 1-t ∈ Ioi (0:ℝ) by change 0 < 1-t; linarith)
     (show 0 ≤ (1/2:ℝ) by norm_num) (show 0 ≤ (1/2:ℝ) by norm_num)
     (show (1/2:ℝ)+1/2=1 by norm_num)
   simp only [smul_eq_mul] at h
@@ -110,13 +110,19 @@ theorem scalar_balance_candidate : scalarBalance := by
       _ = _ := by rw [hh]; field_simp [hS.ne']
   have hp := mul_le_mul_of_nonneg_left h (Real.rpow_nonneg hS.le r)
   have hc : rpowR 2 r = 2 * rpowR 2 (r-1) := by
-    rw [show r=1+(r-1) by ring, Real.rpow_add (by norm_num : (0:ℝ)<2), Real.rpow_one]
+    calc
+      rpowR 2 r = rpowR 2 (1+(r-1)) := by congr 1 <;> ring
+      _ = 2*rpowR 2 (r-1) := by
+        rw [Real.rpow_add (by norm_num : (0:ℝ)<2), Real.rpow_one]
   change rpowR 2 (r-1) * (rpowR a r+rpowR b r) + dCoeff r*(a-b)^2/rpowR S (2-r) ≤ rpowR S r
   unfold dCoeff
   calc
     _ = (rpowR S r * (rpowR (1+t) r + rpowR (1-t) r + r*(1-r)*t^2))/2 := by
-      rw [mul_add, mul_add, hpow1, hpow2, hc]
-      rw [show rpowR S r * (r*(1-r)*t^2) = r*(1-r)*(rpowR S r*t^2) by ring, hpow3]
-      ring
+      calc
+        _ = (rpowR S r*rpowR (1+t) r + rpowR S r*rpowR (1-t) r +
+            r*(1-r)*(rpowR S r*t^2))/2 := by
+          rw [hpow1,hpow2,hpow3,hc]
+          ring
+        _ = _ := by ring
     _ ≤ _ := by linarith only [hp]
 end ReverseYoung

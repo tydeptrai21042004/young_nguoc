@@ -68,7 +68,7 @@ theorem scalar_equality_candidate : scalarEquality := by
       have hz1 : z < 1 := (div_lt_iff₀ hX).2 (by linarith)
       have hs := normalized_chord_strict_candidate r z hr hr1 hz hz1
       have h1 : X*(2-z)=X+w := by dsimp [z]; field_simp [hX.ne']; ring
-      have h2 : X*z=X-w := by dsimp [z]; field_simp [hX.ne']; ring
+      have h2 : X*z=X-w := by dsimp [z]; field_simp [hX.ne'] <;> ring
       rw [← h1,Real.mul_rpow hX.le (by linarith : 0 ≤ 2-z),abs_of_nonneg (sub_nonneg.mpr hlt.le),← h2,Real.mul_rpow hX.le hz.le] at h
       have hh := mul_lt_mul_of_pos_left hs (Real.rpow_pos_of_pos hX r)
       nlinarith only [h,hh]

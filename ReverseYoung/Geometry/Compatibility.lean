@@ -22,7 +22,7 @@ theorem pairX_summable {ι : Type*} {σ : ι → ι} (hσ : Function.Involutive 
   classical
   apply Summable.of_nonneg_of_le (fun i => sq_nonneg _) _ (sqSummable_add hB (sqSummable_reflect hσ hB))
   intro i
-  by_cases hi : σ i=i <;> simp [pairX,hi,reflect]
+  by_cases hi : σ i=i <;> simp [pairX,hi,reflect] <;> exact sq_nonneg _
 
 theorem pairY_summable {ι : Type*} {σ : ι → ι} (hσ : Function.Involutive σ) {A : ι → ℝ}
     (hA : SqSummable A) : SqSummable (pairY σ A) := by
@@ -42,7 +42,7 @@ theorem fixed_summable {ι : Type*} {σ : ι → ι} {B : ι → ℝ} (hB : SqSu
   classical
   apply Summable.of_nonneg_of_le (fun i => sq_nonneg _) _ hB
   intro i
-  by_cases hi : σ i=i <;> simp [fixedPart,hi]
+  by_cases hi : σ i=i <;> simp [fixedPart,hi] <;> exact sq_nonneg _
 
 theorem fixed_sq_eq {ι : Type*} (σ : ι → ι) (B : ι → ℝ) : sqSum (fixedPart σ B) = fixedSq σ B := by
   classical
@@ -131,7 +131,7 @@ theorem energy_compatibility_candidate : energyCompatibility := by
   have husq : u^2+z^2=2*(sqNorm B)^2 := by
     dsimp [u]
     rw [hscale,hzsq,sqNorm_sq]
-    exact pairX_energy_identity hσ hBs
+    simpa only [X, add_assoc] using pairX_energy_identity hσ hBs
   have hvle : v ≤ sqNorm A := by
     have hh := pairY_energy_bound hσ hAs ha
     change sqSum Y/2 ≤ sqSum A at hh
