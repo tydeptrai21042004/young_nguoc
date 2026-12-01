@@ -14,7 +14,7 @@ noncomputable def boundaryY (a t : ℝ) (j : ℕ) : ℝ := boundaryS a t j+bound
 
 theorem prepend_summable_candidate (f : ℕ → ℝ) (hf : Summable (fun j : ℕ => f (j+1))) :
     Summable f ∧ (∑' j,f j)=f 0+(∑' j,f (j+1)) := by
-  have h : Summable f := (summable_nat_add_iff 1).2 (by simpa [Nat.add_comm] using hf)
+  have h : Summable f := (summable_nat_add_iff (f := f) 1).2 hf
   exact ⟨h,h.tsum_eq_zero_add⟩
 
 theorem boundary_chain_candidate (a t : ℝ) (ha : 0<a) (ha1 : a≤1) (ht : 0<t) (ht1 : t<1) :
@@ -26,10 +26,14 @@ theorem boundary_chain_candidate (a t : ℝ) (ha : 0<a) (ha1 : a≤1) (ht : 0<t)
     intro j
     cases j with
     | zero => simpa [boundaryS] using ha1
-    | succ j => simp only [boundaryS,pow_succ]; exact mul_le_of_le_one_right (by positivity) ht1.le
+    | succ j =>
+      change a * t^(j+1) ≤ a * t^j
+      rw [pow_succ, ← mul_assoc]
+      exact mul_le_of_le_one_right (mul_nonneg ha.le (pow_nonneg ht.le j)) ht1.le
   have hsumtail : Summable (fun j : ℕ => boundaryS a t (j+1)) := by
     simpa only [boundaryS] using (summable_geometric_of_lt_one ht.le ht1).mul_left a
-  have hsum := (prepend_summable_candidate _ hsumtail).1
+  have hsum : Summable (boundaryS a t) :=
+    (prepend_summable_candidate (boundaryS a t) hsumtail).1
   exact ⟨hs,hmono,hsum,hsum.tendsto_atTop_zero,fun j => rfl,fun j => rfl⟩
 
 theorem boundary_input_candidate (p a t : ℝ) (hp : 0<p) (ha : 0<a) (ha1 : a≤1) (ht : 0<t) (ht1 : t<1) :

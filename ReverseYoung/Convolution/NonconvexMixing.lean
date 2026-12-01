@@ -162,18 +162,20 @@ theorem mixing_witness_output_candidate {G : Type*} [AddCommGroup G] (n : G) (hn
   have hW : mix α (delta 0) (mixingWitness n |1-2*α|)=fun i => 2*delta (if 0≤1-2*α then n else -n) i := by
     funext i
     simp only [mix,conv_delta_left_candidate,sub_zero]
+    have hWn : mixingWitness n |1-2*α| n = 1+|1-2*α|⁻¹ := by
+      simp [mixingWitness, delta, hn, Ne.symm hn]
+    have hWneg : mixingWitness n |1-2*α| (-n) = 1-|1-2*α|⁻¹ := by
+      simp [mixingWitness, delta, hn, Ne.symm hn]
     by_cases hi : i=n
     · subst i
-      simp only [mixingWitness,neg_neg,delta,if_pos rfl,if_neg hn,if_neg (Ne.symm hn),
-        mul_one,mul_zero,add_zero,zero_add]
-      rw [hleft,hside]
-      split_ifs <;> simp [hn,Ne.symm hn]
+      simp only [hWn, hWneg]
+      rw [hleft, hside]
+      by_cases hs : 0≤1-2*α <;> simp [hs, delta, hn, Ne.symm hn] <;> norm_num
     · by_cases hj : i=-n
       · subst i
-        simp only [mixingWitness,neg_neg,delta,if_pos rfl,if_neg hn,if_neg (Ne.symm hn),
-          mul_one,mul_zero,add_zero,zero_add]
-        rw [hright,hside]
-        split_ifs <;> simp [hn,Ne.symm hn]
+        simp only [neg_neg, hWn, hWneg]
+        rw [hright, hside]
+        by_cases hs : 0≤1-2*α <;> simp [hs, delta, hn, Ne.symm hn] <;> norm_num
       · have hni : -i≠n := by intro h; apply hj; simpa using congrArg Neg.neg h
         have hnj : -i≠-n := by intro h; apply hi; simpa using congrArg Neg.neg h
         simp [mixingWitness,delta,hi,hj,hni,hnj] <;>
